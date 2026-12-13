@@ -1,0 +1,64 @@
+import HolbrookCrho
+
+-- Universal algebraic identities (zero decide, pure Int algebra)
+#print axioms HolbrookCrho.quartic_iff_discriminant
+#print axioms HolbrookCrho.crho_duality_quadratic
+#print axioms HolbrookCrho.hm_diagonal_perfect_square
+#print axioms HolbrookCrho.hm_determinant_identity
+#print axioms HolbrookCrho.ht_five_squares_core_identity
+#print axioms HolbrookCrho.envelope_derivative_identity
+#print axioms HolbrookCrho.s_prime_numerator_identity
+#print axioms HolbrookCrho.chebyshev_cycle_excess_identity
+#print axioms HolbrookCrho.finite_cycle_scaling_identity
+#print axioms HolbrookCrho.kappa_identity
+#print axioms HolbrookCrho.one_minus_r_minus_identity
+-- Universal Bernstein-Mobius core theorems
+#print axioms HolbrookCrho.evalHomog_bernstein12
+#print axioms HolbrookCrho.pos_on_1_2_of_bernstein
+-- All 46 polynomial identity & positivity certificates on a in (1, 2]
+#print axioms HolbrookCrho.cert_t_ratio_den_pos
+#print axioms HolbrookCrho.cert_t_ratio_N_eq
+#print axioms HolbrookCrho.cert_t_ratio_V_pos
+#print axioms HolbrookCrho.cert_t_ratio_N_pos
+#print axioms HolbrookCrho.cert_one_minus_t_den_pos
+#print axioms HolbrookCrho.cert_one_minus_t_N_eq
+#print axioms HolbrookCrho.cert_one_minus_t_U_pos
+#print axioms HolbrookCrho.cert_one_minus_t_N_pos
+#print axioms HolbrookCrho.cert_one_minus_g2_den_pos
+#print axioms HolbrookCrho.cert_one_minus_g2_N_eq
+#print axioms HolbrookCrho.cert_one_minus_g2_U_pos
+#print axioms HolbrookCrho.cert_one_minus_g2_N_pos
+#print axioms HolbrookCrho.cert_cc_h_den_pos
+#print axioms HolbrookCrho.cert_cc_h_N_eq
+#print axioms HolbrookCrho.cert_cc_h_U_pos
+#print axioms HolbrookCrho.cert_cc_h_N_pos
+#print axioms HolbrookCrho.cert_denom_b_den_pos
+#print axioms HolbrookCrho.cert_denom_b_N_eq
+#print axioms HolbrookCrho.cert_denom_b_U_pos
+#print axioms HolbrookCrho.cert_denom_b_N_pos
+#print axioms HolbrookCrho.cert_sm_00_den_pos
+#print axioms HolbrookCrho.cert_sm_00_N_eq
+#print axioms HolbrookCrho.cert_sm_00_V_pos
+#print axioms HolbrookCrho.cert_sm_00_N_pos
+#print axioms HolbrookCrho.cert_sm1_00_den_pos
+#print axioms HolbrookCrho.cert_sm1_00_N_eq
+#print axioms HolbrookCrho.cert_sm1_00_V_pos
+#print axioms HolbrookCrho.cert_sm1_00_N_pos
+#print axioms HolbrookCrho.cert_ys0_00_den_pos
+#print axioms HolbrookCrho.cert_ys0_00_U_pos
+#print axioms HolbrookCrho.cert_ys0_00_V_pos
+#print axioms HolbrookCrho.cert_minor22_ys0_den_pos
+#print axioms HolbrookCrho.cert_minor22_ys0_U_pos
+#print axioms HolbrookCrho.cert_minor22_ys0_V_pos
+#print axioms HolbrookCrho.cert_sp_00_den_pos
+#print axioms HolbrookCrho.cert_sp_00_N_eq
+#print axioms HolbrookCrho.cert_sp_00_V_pos
+#print axioms HolbrookCrho.cert_sp_00_N_pos
+#print axioms HolbrookCrho.cert_minor22_sp_den_pos
+#print axioms HolbrookCrho.cert_minor22_sp_N_eq
+#print axioms HolbrookCrho.cert_minor22_sp_V_pos
+#print axioms HolbrookCrho.cert_minor22_sp_N_pos
+#print axioms HolbrookCrho.cert_kpk_gap_den_pos
+#print axioms HolbrookCrho.cert_kpk_gap_N_eq
+#print axioms HolbrookCrho.cert_kpk_gap_U_pos
+#print axioms HolbrookCrho.cert_kpk_gap_N_pos

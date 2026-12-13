@@ -1,0 +1,1087 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[hidelinks,bookmarks=false]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{problem}[theorem]{Open Problem}
+
+\newcommand{\BH}{\mathcal{B}(\mathcal{H})}
+\newcommand{\RePart}{\operatorname{Re}}
+\newcommand{\lspan}{\operatorname{span}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Crho}{\mathcal{C}_\rho}
+
+\title{\textbf{The Exact Commuting Operator-Radius Constant \texorpdfstring{$C_{\mathrm{mix}}(\rho)$}{C\_mix(rho)} for All \texorpdfstring{$0 < \rho \le 2$}{0 < rho <= 2}}}
+\author{Lluis Eriksson\\
+\small Independent Researcher, \"Ostersund, Sweden\\
+\small \texttt{editor@airr.science}\\
+\small \texttt{https://github.com/lluiseriksson/holbrook-crho-commuting-operator-radii}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We determine the exact sharp universal constant in the commuting operator-norm and Sz.-Nagy--Foia\c{s} operator-radius product inequality of Holbrook (1969) and Okubo--Ando (1976) across the entire classical regime $0 < \rho \le 2$.
+For every complex Hilbert space $\mathcal{H}$, every $\rho \in (0, 2]$, and all bounded linear operators $S, T \in \BH$ with $ST = TS$,
+\[
+\omega_\rho(ST) \;\le\; C_{\mathrm{mix}}(\rho)\,\|S\|\,\omega_\rho(T),
+\qquad
+C_{\mathrm{mix}}(\rho) \;=\; C_{\mathrm{mix}}(2 - \rho) \;=\;
+\sqrt{\frac{(a + s)(a^2 + s a - 1)}{a\,(a^2 + s a + s^2 - 1)}},
+\]
+where $s := |\rho - 1| \in [0, 1]$ and $a = a(s) \in [1, 2]$ is the unique root in $[1, \infty)$ of the quartic optimality equation $(a^2 - 1)^2 = s^2(a^2 + 1) + 2 s a$, equivalently parametrized by the strictly increasing bijection $a \in [1, 2] \mapsto s(a) = (-a + \sqrt{a^6 - a^4 + 1})/(a^2 + 1) \in [0, 1]$.
+This extends the numerical-radius endpoint $C_{\mathrm{mix}}(2) = \sqrt{5}/2$ ($a = 2, s = 1$) to a complete closed-form curve across all $0 < \rho \le 2$.
+
+The upper bound is proved via a continuous universal rank-$1$ Parseval--contraction sum-of-squares identity over the quadratic function field $\mathbb{Q}(a)[\sqrt{a^6 - a^4 + 1}]$, in which all four dual determinants vanish identically, the two $2 \times 2$ principal minors factor canonically by $(2 - \rho) = (1 - s)$ (explaining the rank-$1$ rigidity boundary at $\rho = 2$), and all positivity witnesses are certified without subdivision by pure-integer Bernstein expansions on $[1, 2]$.
+Exact attainment on $\ell^2(\mathbb{Z}) \oplus \mathbb{C}$ is established for all $\rho \in (0, 2]$ via an explicit nonnegative partial-isometry and weighted tree-shift pair $(S(a), T(a))$ whose $\omega_\rho$-bound follows from circular unitary symmetry and an exact five-square sum-of-squares identity.
+The same construction yields three further consequences: (i) $C_{\mathrm{mix}}(\rho)$ is strictly increasing in $|\rho - 1|$ on $(0, 2]$ with a non-analytic V-shaped cusp $C_{\mathrm{mix}}(1 \pm s) = 1 + \frac{1}{2} s - \frac{1}{\sqrt{2}} s^{3/2} + \frac{1}{2} s^2 - \frac{9\sqrt{2}}{32} s^{5/2} + O(s^3)$ at $\rho = 1$; (ii) the pure commuting constant $C_{\mathrm{pure}}(\rho)$ on $(0, 1)$ satisfies the strict contraction bound $\rho \le C_{\mathrm{pure}}(\rho) \le \rho\,C_{\mathrm{mix}}(2 - \rho) < 1$ for every $\rho \in (0, 1)$; (iii) explicit $(L+1) \times (L+1)$ finite-cycle pairs converge exponentially to $C_{\mathrm{mix}}(\rho)$ on $(0, 2]$, while for $\rho > 2$ the infinite tree gives the unconditional lower bound $C_{\mathrm{mix}}(\rho) \ge C_{\mathrm{tree}}(\rho) = \frac{2}{\sqrt{3}} - \frac{\sqrt{3}}{18\rho^2} + O(\rho^{-3}) \nearrow \frac{2}{\sqrt{3}} > 1$, proving that $\lim_{\rho \to \infty}$ and $\sup_{ST = TS}$ do not commute even though $\omega_\rho \to r$ pointwise.
+All finite algebraic identities and Bernstein certificates are verified by a zero-float Python verifier ($\mathrm{AST} = (0, 0, 0)$), a $33$-test complex-matrix pytest suite, and a dependency-free Pure-Init Lean~4.36.0 formalization ($59$ theorems, zero \texttt{sorry}, standard axioms only).
+\end{abstract}
+
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+Let $\mathcal{H}$ be a complex Hilbert space with inner product $\langle \cdot, \cdot \rangle$ (linear in the first argument) and norm $\|x\| = \langle x, x \rangle^{1/2}$.
+For each real parameter $\rho > 0$, let $\Crho$ denote the class of bounded linear operators $A \in \BH$ admitting a unitary $\rho$-dilation in the sense of Sz.-Nagy and Foia\c{s}~\cite{SzNagyFoias1966,SzNagyFoias2010}: there exist a Hilbert space $\mathcal{K} \supseteq \mathcal{H}$ and a unitary operator $U \in \mathcal{B}(\mathcal{K})$ such that
+\begin{equation}
+\label{eq:rho-dilation}
+A^n \;=\; \rho\,P_{\mathcal{H}} U^n|_{\mathcal{H}} \qquad \text{for all integers } n \ge 1,
+\end{equation}
+where $P_{\mathcal{H}}$ is the orthogonal projection of $\mathcal{K}$ onto $\mathcal{H}$.
+Holbrook~\cite{Holbrook1968,Holbrook1969} introduced the associated operator radii
+\begin{equation}
+\label{eq:wrho-def}
+\omega_\rho(A) \;:=\; \inf\{\gamma > 0 : \gamma^{-1} A \in \Crho\}, \qquad \rho > 0.
+\end{equation}
+The family $\{\omega_\rho\}_{\rho > 0}$ continuously interpolates between the operator norm $\omega_1(A) = \|A\|$, the numerical radius $\omega_2(A) = w(A) := \sup_{\|x\|=1}|\langle Ax, x \rangle|$, and the spectral radius $r(A) = \lim_{\rho \to \infty} \omega_\rho(A)$.
+For $\rho \in (0, 2)$, Holbrook~\cite{Holbrook1968} established the exact scaling duality
+\begin{equation}
+\label{eq:holbrook-duality}
+\omega_\rho(A) \;=\; \frac{2 - \rho}{\rho}\,\omega_{2 - \rho}(A) \qquad (\rho \in (0, 2), \; A \in \BH),
+\end{equation}
+and proved that $\omega_\rho$ is a norm on $\BH$ precisely when $0 < \rho \le 2$, whereas for $\rho > 2$ the triangle inequality fails in general (see also~\cite{GauWu2021}).
+
+A foundational problem introduced by Holbrook~\cite{Holbrook1969} and developed by Okubo and Ando~\cite{OkuboAndo1976}, Davidson and Holbrook~\cite{DavidsonHolbrook1988}, M\"uller~\cite{Muller1988}, Holbrook and Schoch~\cite{HolbrookSchoch2010}, Li and Poon~\cite{LiPoon2019}, and Kumar, Poumai, and Kaushik~\cite{KumarPoumaiKaushik2025} is the determination of the sharpest universal product constants for commuting operators ($ST = TS$).
+For every $\rho > 0$ and every integer $d \ge 1$, define the mixed commuting constant, its $d$-dimensional restriction, and the pure commuting constant by
+\begin{equation}
+\label{eq:Cmix-def}
+C_{\mathrm{mix}}(\rho) := \sup_{\substack{S, T \in \BH,\; ST = TS \\ \|S\| \le 1,\; \omega_\rho(T) \le 1}} \omega_\rho(ST),
+\qquad
+C_{\mathrm{mix}}(\rho; d) := \sup_{\substack{S, T \in M_d(\mathbb{C}),\; ST = TS \\ \|S\| \le 1,\; \omega_\rho(T) \le 1}} \omega_\rho(ST),
+\end{equation}
+\begin{equation}
+\label{eq:Cpure-def}
+C_{\mathrm{pure}}(\rho) := \sup_{\substack{S, T \in \BH,\; ST = TS \\ \omega_\rho(S) \le 1,\; \omega_\rho(T) \le 1}} \omega_\rho(ST),
+\end{equation}
+where the suprema in $C_{\mathrm{mix}}(\rho)$ and $C_{\mathrm{pure}}(\rho)$ range over all complex Hilbert spaces $\mathcal{H}$.
+Because $\omega_\rho$ is homogeneous of degree $1$, the duality~\eqref{eq:holbrook-duality} cancels between numerator and denominator in the ratio $\omega_\rho(ST)/\omega_\rho(T)$, yielding immediately
+\begin{equation}
+\label{eq:Cmix-sym}
+C_{\mathrm{mix}}(\rho) \;=\; C_{\mathrm{mix}}(2 - \rho),
+\qquad
+C_{\mathrm{mix}}(\rho; d) \;=\; C_{\mathrm{mix}}(2 - \rho; d)
+\qquad (\forall\,\rho \in (0, 2)).
+\end{equation}
+
+The state of knowledge prior to the present work may be summarized as follows:
+\begin{itemize}
+\item At $\rho = 1$, submultiplicativity of the operator norm gives $C_{\mathrm{mix}}(1) = C_{\mathrm{pure}}(1) = 1$ trivially.
+\item For $\rho \in (0, 2]$, Okubo and Ando~\cite{OkuboAndo1976} used unitary dilations to prove the uniform upper bound $C_{\mathrm{mix}}(\rho) \le \frac{1}{2}\sqrt{2 + 2\sqrt{3}} \approx 1.16877089$ (and in particular $C_{\mathrm{mix}}(2) \le 1.16877089$).
+Meanwhile, Holbrook's product inequality $\omega_{\rho_1 \rho_2}(ST) \le \omega_{\rho_1}(S)\omega_{\rho_2}(T)$~\cite{Holbrook1969} implies $C_{\mathrm{pure}}(\rho) \le 1$ for $0 < \rho \le 1$ (since $\omega_\rho$ is non-increasing in $\rho$) and $C_{\mathrm{pure}}(2) = 2$ (attained by $S = J_2(2) \otimes I_2$, $T = I_2 \otimes J_2(2)$).
+\item At the numerical-radius endpoint $\rho = 2$, Davidson and Holbrook~\cite{DavidsonHolbrook1988} constructed a $9 \times 9$ commuting example giving $C_{\mathrm{mix}}(2) \ge 1/\cos(\pi/9) \approx 1.06417777$.
+In our companion paper~\cite{Eriksson2026Cmix2}, we settled the endpoint $\rho = 2$ completely, proving $C_{\mathrm{mix}}(2) = \sqrt{5}/2 \approx 1.11803399$.
+\item Recently, Kumar, Poumai, and Kaushik~\cite{KumarPoumaiKaushik2025} revisited mixed commuting $\omega_\rho$-inequalities for $0 < \rho \le 2$ (their published article is behind a publisher paywall and not posted on arXiv, so we make no claim regarding their specific numerical bound; Theorem~\ref{thm:attainment} below implies unconditionally that no valid upper bound can lie below our exact value $C_{\mathrm{mix}}(\rho)$).
+For every $\rho \in (0, 2) \setminus \{1\}$, the exact sharp value of $C_{\mathrm{mix}}(\rho)$ has remained completely open, as has the asymptotic behavior of $C_{\mathrm{mix}}(\rho)$ for $\rho > 2$.
+\end{itemize}
+
+In this paper we determine $C_{\mathrm{mix}}(\rho)$ in closed algebraic form for every $\rho \in (0, 2]$, prove exact attainment on $\ell^2(\mathbb{Z}) \oplus \mathbb{C}$, establish its complete analytic structure (including the non-analytic $s^{3/2}$ cusp at $\rho = 1$ and strict contraction of $C_{\mathrm{pure}}(\rho)$ throughout $(0, 1)$), construct explicit finite-dimensional commuting cycles converging exponentially on $(0, 2]$, and prove asymptotic non-commutation of $\lim_{\rho \to \infty}$ and $\sup_{ST = TS}$ for $\rho > 2$.
+
+\subsection{Statements of the Main Theorems}
+
+For any real $s > 0$, consider the quartic optimality equation in $a > 1$:
+\begin{equation}
+\label{eq:quartic}
+(a^2 - 1)^2 \;=\; s^2(a^2 + 1) + 2 s a.
+\end{equation}
+As proved in Lemma~\ref{lem:curve}, for each $s > 0$ equation~\eqref{eq:quartic} has a unique real root $a = a(s) \in (1, \infty)$ (with $a(0) := 1$ and $a(1) = 2$), and conversely solving~\eqref{eq:quartic} for $s \ge 0$ yields the strictly increasing algebraic bijection
+\begin{equation}
+\label{eq:s-of-a}
+s(a) \;=\; \frac{-a + \sqrt{a^6 - a^4 + 1}}{a^2 + 1} \;\in\; [0, \infty) \qquad (a \in [1, \infty)),
+\end{equation}
+which maps $[1, 2]$ bijectively onto $[0, 1]$.
+Associated with any pair $(a, s)$ satisfying~\eqref{eq:quartic} with $a > 1, s > 0$, define the positive algebraic invariants
+\begin{equation}
+\label{eq:PQ-Ctree}
+P := a^2 + s a - 1, \qquad
+Q := a^2 + s a + s^2 - 1, \qquad
+C_{\mathrm{tree}}(1 + s) := \sqrt{\frac{(a + s) P}{a Q}},
+\end{equation}
+with $C_{\mathrm{tree}}(1) := 1$.
+
+\begin{theorem}[Exact Mixed Commuting Constant for All $0 < \rho \le 2$]
+\label{thm:main}
+For every $\rho \in (0, 2]$, every complex Hilbert space $\mathcal{H}$, and all bounded linear operators $S, T \in \BH$ satisfying $ST = TS$,
+\begin{equation}
+\label{eq:main-ineq}
+\omega_\rho(ST) \;\le\; C_{\mathrm{mix}}(\rho)\,\|S\|\,\omega_\rho(T),
+\end{equation}
+where, with $s := |\rho - 1| \in [0, 1]$ and $a = a(s) \in [1, 2]$ the unique root of~\eqref{eq:quartic} in $[1, 2]$, the sharp universal constant is given in closed form by
+\begin{equation}
+\label{eq:Cmix-exact}
+C_{\mathrm{mix}}(\rho) \;=\; C_{\mathrm{mix}}(2 - \rho) \;=\; C_{\mathrm{tree}}(1 + s) \;=\;
+\sqrt{\frac{(a + s)(a^2 + s a - 1)}{a\,(a^2 + s a + s^2 - 1)}}.
+\end{equation}
+In particular, $C_{\mathrm{mix}}(1) = 1$ ($a = 1, s = 0$) and $C_{\mathrm{mix}}(2) = \sqrt{5}/2$ ($a = 2, s = 1$).
+\end{theorem}
+
+\begin{theorem}[Exact Attainment for $0 < \rho \le 2$ and Universal Lower Bound for $\rho > 2$]
+\label{thm:attainment}
+Let $\mathcal{H} = \ell^2(\mathbb{Z}) \oplus \mathbb{C} u_\perp$ with orthonormal basis $\{e_k : k \in \mathbb{Z}\} \cup \{u_\perp\}$.
+For any $a > 1$, set $b := \sqrt{a^2 - 1} > 0$, and define $S(a), T(a) \in \BH$ by
+\begin{equation}
+\label{eq:ST-tree}
+\begin{aligned}
+S(a) e_k &= e_{k+1} \; (k \neq 0), &
+S(a) e_0 &= \tfrac{1}{a} e_1, &
+S(a) u_\perp &= \tfrac{b}{a} e_1, \\
+T(a) e_k &= e_{k-1} \; (k \neq 1), &
+T(a) e_1 &= a e_0, &
+T(a) u_\perp &= b e_{-1}.
+\end{aligned}
+\end{equation}
+Then for every $a > 1$, $S(a)$ is a partial isometry ($S(a) S(a)^* = P_{\ell^2(\mathbb{Z})}$, $\|S(a)\| = 1$) commuting with $T(a)$.
+Moreover, for every $\rho > 1$, setting $s := \rho - 1 > 0$ and choosing $a = a(s) > 1$ via~\eqref{eq:quartic}, we have
+\begin{equation}
+\label{eq:ST-tree-vals}
+\omega_\rho\bigl(S(a) T(a)\bigr) \;=\; \frac{s + a}{\rho},
+\qquad
+\omega_\rho\bigl(T(a)\bigr) \;\le\; \mu(a, s) := \frac{1}{\rho}\sqrt{\frac{a(a + s) Q}{P}},
+\end{equation}
+and consequently:
+\begin{enumerate}
+\item[(a)] For every $\rho \in (1, 2]$, equality holds in~\eqref{eq:ST-tree-vals} ($\omega_\rho(T(a)) = \mu(a, s)$), and $(S(a), T(a))$ attains $C_{\mathrm{mix}}(\rho) = C_{\mathrm{tree}}(\rho)$ exactly on $\ell^2(\mathbb{Z}) \oplus \mathbb{C}$.
+By Holbrook duality~\eqref{eq:holbrook-duality}, the same pair $(S(a(1-\rho)), T(a(1-\rho)))$ attains $C_{\mathrm{mix}}(\rho)$ for every $\rho \in (0, 1)$.
+\item[(b)] For every $\rho > 2$, $C_{\mathrm{mix}}(\rho) \ge C_{\mathrm{tree}}(\rho)$ holds unconditionally, with the large-$\rho$ asymptotic expansion
+\begin{equation}
+\label{eq:large-rho-asymp}
+a(\rho - 1) \;=\; \rho - 1 + \frac{5}{2\rho} + \frac{5}{2\rho^2} + O(\rho^{-3}),
+\qquad
+C_{\mathrm{tree}}(\rho) \;=\; \frac{2}{\sqrt{3}} - \frac{\sqrt{3}}{18\rho^2} - \frac{\sqrt{3}}{9\rho^3} + O(\rho^{-4})
+\end{equation}
+as $\rho \to \infty$.
+In particular, $\liminf_{\rho \to \infty} C_{\mathrm{mix}}(\rho) \ge 2/\sqrt{3} \approx 1.15470054 > \sqrt{5}/2 > 1$, proving that $\lim_{\rho \to \infty}$ and $\sup_{ST = TS}$ do not commute even though $\lim_{\rho \to \infty} \omega_\rho(A) = r(A)$ pointwise and $r(ST) \le \|S\|\,r(T)$ for all commuting $S, T$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Monotonicity, Cusp at $\rho = 1$, and Strict Contraction on $(0, 1)$]
+\label{thm:geometry}
+\leavevmode
+\begin{enumerate}
+\item[(a)] For every $s > 0$, the smooth function $s \mapsto C_{\mathrm{tree}}(1 + s)^2$ satisfies the exact envelope derivative
+\begin{equation}
+\label{eq:envelope-deriv}
+\frac{d}{ds}\Bigl(C_{\mathrm{tree}}(1 + s)^2\Bigr) \;=\; \frac{2 s (a + s)}{a\,Q^2} \;>\; 0.
+\end{equation}
+Hence $C_{\mathrm{mix}}(\rho)$ is strictly increasing in $|\rho - 1|$ on $(0, 2]$, attaining its unique minimum $1$ at $\rho = 1$ and its maximum $\sqrt{5}/2$ at $\rho = 2$ and in the limit $\rho \to 0^+$, while $C_{\mathrm{tree}}(\rho)$ increases strictly from $1$ to $2/\sqrt{3}$ on $[1, \infty)$.
+\item[(b)] Near $\rho = 1$ ($s = |\rho - 1| \to 0^+$), $a(s)$ and $C_{\mathrm{mix}}(1 \pm s)$ admit the convergent Puiseux expansions
+\begin{align}
+a(s) &\;=\; 1 + \frac{\sqrt{2}}{2}\,s^{1/2} + \frac{7\sqrt{2}}{32}\,s^{3/2} + \frac{1}{32}\,s^2 + O(s^{5/2}), \label{eq:puiseux-a}\\
+C_{\mathrm{mix}}(1 \pm s) &\;=\; 1 + \frac{1}{2}\,s - \frac{1}{\sqrt{2}}\,s^{3/2} + \frac{1}{2}\,s^2 - \frac{9\sqrt{2}}{32}\,s^{5/2} + \frac{35}{64}\,s^3 + O(s^{7/2}). \label{eq:puiseux-C}
+\end{align}
+Thus $C_{\mathrm{mix}}$ has a V-shaped corner of one-sided slopes $\pm 1/2$ at $\rho = 1$, and its second derivative diverges as $-\frac{3}{4\sqrt{2}}\,|\rho - 1|^{-1/2} \to -\infty$ as $\rho \to 1$.
+\item[(c)] For every $\rho \in (0, 1)$, the pure commuting constant $C_{\mathrm{pure}}(\rho)$ satisfies the strict contraction inequalities
+\begin{equation}
+\label{eq:Cpure-bound}
+\rho \;\le\; C_{\mathrm{pure}}(\rho) \;\le\; \rho\,C_{\mathrm{mix}}(2 - \rho) \;<\; 1,
+\end{equation}
+where the lower bound $\rho$ is attained in $M_4(\mathbb{C})$ by $S = J_2(\rho) \otimes I_2$, $T = I_2 \otimes J_2(\rho)$ with $J_2(\rho) = \begin{psmallmatrix}0 & \rho\\ 0 & 0\end{psmallmatrix}$, and the upper gap obeys $1 - \rho\,C_{\mathrm{mix}}(2 - \rho) = \frac{1}{2}(1 - \rho) + \frac{1}{\sqrt{2}}(1 - \rho)^{3/2} + O((1 - \rho)^2)$ as $\rho \to 1^-$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Sharpness of~\eqref{eq:Cpure-bound} versus prior bounds on $(0, 1)$]
+Combining Okubo--Ando's bound $C_{\mathrm{mix}}(2 - \rho) \le \frac{1}{2}\sqrt{2 + 2\sqrt{3}} \approx 1.16877$ with $\|S\| \le \rho\,\omega_\rho(S)$ yields $C_{\mathrm{pure}}(\rho) < 1$ only for $\rho < 1/1.16877 \approx 0.8556$, leaving the interval $[0.8556, 1)$ at Holbrook's baseline $C_{\mathrm{pure}}(\rho) \le 1$.
+Theorem~\ref{thm:geometry}(c) establishes strict contraction $C_{\mathrm{pure}}(\rho) < 1$ across the entire open interval $(0, 1)$, all the way up to $\rho = 1$.
+\end{remark}
+
+\begin{theorem}[Explicit Finite-Dimensional Cycles and Exponential Convergence on {$(0, 2]$}]
+\label{thm:cycles}
+For each integer $L \ge 3$ and real $a > 1$ (with $b = \sqrt{a^2 - 1}$), define the $(L+1) \times (L+1)$ nonnegative matrices $S_L(a), T_L(a) \in M_{L+1}(\mathbb{R})$ on the basis $\{e_0, e_1, \dots, e_{L-1}, u_\perp\}$ (indices modulo $L$) by
+\begin{equation}
+\label{eq:ST-cycle}
+\begin{aligned}
+S_L(a) e_k &= e_{k+1} \; (1 \le k \le L - 1), &
+S_L(a) e_0 &= \tfrac{1}{a} e_1, &
+S_L(a) u_\perp &= \tfrac{b}{a} e_1, \\
+T_L(a) e_k &= e_{k-1} \; (k \neq 1), &
+T_L(a) e_1 &= a e_0, &
+T_L(a) u_\perp &= b e_{L-1}.
+\end{aligned}
+\end{equation}
+Then $S_L(a)$ is a partial isometry ($\|S_L(a)\| = 1$) commuting with $T_L(a)$.
+For every $\rho \in (0, 2] \setminus \{1\}$, setting $s := |\rho - 1| \in (0, 1]$, $\tilde{\rho} := 1 + s \in (1, 2]$, $a := a(s) \in (1, 2]$, and
+\begin{equation}
+\label{eq:rplus-deltaL}
+r_+ := s\sqrt{\frac{a(a + s)}{P Q}} \in (0, 1),
+\qquad
+\delta_L := \frac{(1 - r_+^2)\,r_+^{L - 3}}{1 + r_+^{L - 2}},
+\end{equation}
+every integer $L \ge 3$ satisfies the non-asymptotic exponential convergence estimate
+\begin{equation}
+\label{eq:cycle-rate}
+C_{\mathrm{mix}}(\rho) \;\ge\; C_{\mathrm{mix}}(\rho; L + 1) \;\ge\;
+\frac{\omega_\rho\bigl(S_L(a) T_L(a)\bigr)}{\omega_\rho\bigl(T_L(a)\bigr)} \;\ge\;
+\frac{C_{\mathrm{mix}}(\rho)}{1 + \dfrac{s\,\delta_L}{\tilde{\rho}\,\mu(a, s)}}.
+\end{equation}
+\end{theorem}
+
+Table~\ref{tab:values} lists certified values of $a(|\rho - 1|)$ and $C_{\mathrm{mix}}(\rho)$ (for $0 < \rho \le 2$) and $C_{\mathrm{tree}}(\rho)$ (for $\rho > 2$), computed by exact $80$-bit rational bisection in \texttt{python/verify\_zero\_float.py} and rounded to the nearest $10$ and $12$ decimal places.
+
+\begin{table}[ht]
+\centering
+\caption{Exact certified values of $a(|\rho - 1|)$ and $C_{\mathrm{mix}}(\rho)$ ($0 < \rho \le 2$, exact) or $C_{\mathrm{tree}}(\rho)$ ($\rho > 2$, unconditional lower bound), rounded to nearest $10$ and $12$ decimal places from $80$-bit exact rational brackets.}
+\label{tab:values}
+\begin{tabular}{rllc}
+\toprule
+$\rho$ & $a(|\rho - 1|)$ & $C_{\mathrm{mix}}(\rho)$ / $C_{\mathrm{tree}}(\rho)$ & Status \\
+\midrule
+$1/4,\; 7/4$ & $1.8053100870$ & $1.106691733339$ & Exact $C_{\mathrm{mix}}$ \\
+$1/2,\; 3/2$ & $1.6068168088$ & $1.089397581117$ & Exact $C_{\mathrm{mix}}$ \\
+$3/4,\; 5/4$ & $1.3920858061$ & $1.060618840839$ & Exact $C_{\mathrm{mix}}$ \\
+$1$ & $1$ (exact) & $1$ (exact) & Exact $C_{\mathrm{mix}}$ \\
+$11/10$ & $1.2334700913$ & $1.031776147570$ & Exact $C_{\mathrm{mix}}$ \\
+$2$ & $2$ (exact) & $1.118033988750$ ($\sqrt{5}/2$) & Exact $C_{\mathrm{mix}}$ \\
+\midrule
+$5/2$ & $2.3921792928$ & $1.131546772779$ & Lower bound $C_{\mathrm{tree}}$ \\
+$3$ & $2.7954900873$ & $1.138940318020$ & Lower bound $C_{\mathrm{tree}}$ \\
+$4$ & $3.6403153769$ & $1.146224760375$ & Lower bound $C_{\mathrm{tree}}$ \\
+$5$ & $4.5275504558$ & $1.149495810531$ & Lower bound $C_{\mathrm{tree}}$ \\
+$10$ & $9.2668231122$ & $1.153550701785$ & Lower bound $C_{\mathrm{tree}}$ \\
+$50$ & $49.0509472978$ & $1.154660507121$ & Lower bound $C_{\mathrm{tree}}$ \\
+$100$ & $99.0252436422$ & $1.154690723252$ & Lower bound $C_{\mathrm{tree}}$ \\
+$\infty$ & $\sim \rho - 1$ & $1.154700538379$ ($2/\sqrt{3}$) & Limit $\lim_{\rho\to\infty} C_{\mathrm{tree}}(\rho)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Preliminaries on $\Crho$, Holbrook Duality, and the Algebraic Curve}
+\label{sec:prelim}
+
+We recall the classical quadratic characterization of the classes $\Crho$ due to Sz.-Nagy and Foia\c{s}~\cite{SzNagyFoias1966,SzNagyFoias2010} and Holbrook~\cite{Holbrook1968,Holbrook1969}.
+For any $A \in \BH$, $\rho > 0$, $\gamma > 0$, and $\theta \in \mathbb{R}$, define the self-adjoint operator
+\begin{equation}
+\label{eq:HA-def}
+H_A(\theta; \rho, \gamma) \;:=\; \rho \gamma^2 I - (\rho - 1)\gamma \bigl(e^{i\theta} A + e^{-i\theta} A^*\bigr) + (\rho - 2) A^* A,
+\end{equation}
+so that $\langle H_A(\theta; \rho, \gamma) x, x \rangle = \rho\gamma^2 \|x\|^2 - 2(\rho - 1)\gamma \RePart\langle e^{i\theta} A x, x \rangle + (\rho - 2)\|A x\|^2$.
+
+\begin{lemma}[Quadratic Characterization and Holbrook Duality]
+\label{lem:crho-char}
+Let $A \in \BH$, $\rho > 0$, and $\gamma > 0$.
+\begin{enumerate}
+\item[(a)] One has $\omega_\rho(A) \le \gamma$ if and only if $r(A) \le \gamma$ and $H_A(\theta; \rho, \gamma) \succeq 0$ for all $\theta \in [0, 2\pi)$.
+Moreover, when $0 < \rho \le 2$, the condition $H_A(\theta; \rho, \gamma) \succeq 0$ for all $\theta \in [0, 2\pi)$ already implies $r(A) \le \gamma$.
+\item[(b)] If $\omega_\rho(A) \le 1$, then $\|A^n\| \le \rho$ for all $n \ge 1$ (and in particular $\|A\| \le \rho\,\omega_\rho(A)$ for every $A \in \BH$).
+\item[(c)] For every $\rho \in (0, 2)$ and $\tilde{\rho} := 2 - \rho \in (0, 2)$, one has $\omega_\rho(A) = \frac{\tilde{\rho}}{\rho}\,\omega_{\tilde{\rho}}(A)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(b) is immediate from~\eqref{eq:rho-dilation}: $\|A^n\| = \rho\|P_{\mathcal{H}} U^n|_{\mathcal{H}}\| \le \rho$.
+For part~(a), by Theorem~I.11.1 of Sz.-Nagy and Foia\c{s}~\cite{SzNagyFoias2010}, $\gamma^{-1} A \in \Crho$ holds if and only if $r(\gamma^{-1} A) \le 1$ and $\RePart\bigl((I - z\gamma^{-1} A)^{-1}\bigr) \ge 1 - \rho/2$ for all $|z| < 1$.
+Setting $x = (I - z\gamma^{-1} A)^{-1} y$ (so $y = x - z\gamma^{-1} A x$) transforms $\RePart\langle x, y \rangle \ge (1 - \rho/2)\|y\|^2$ into
+\[
+\rho \gamma^2 \|x\|^2 - 2(\rho - 1)\gamma \RePart\langle z A x, x \rangle + (\rho - 2)|z|^2 \|A x\|^2 \;\ge\; 0 \qquad (|z| < 1, \; x \in \mathcal{H}).
+\]
+Because $z \mapsto \RePart\langle (I - z\gamma^{-1} A)^{-1} y, y \rangle$ is harmonic on $\mathbb{D}$ whenever $r(A) < \gamma$, the minimum principle reduces $|z| < 1$ to $|z| = 1$ (and when $r(A) = \gamma$, applying this to $(1 - \varepsilon) A$ and letting $\varepsilon \downarrow 0$ yields the equivalence).
+When $0 < \rho \le 2$, if $H_A(\theta; \rho, \gamma) \succeq 0$ for all $\theta$ and $\lambda \in \partial\sigma(A)$ is a boundary spectral value (hence an approximate eigenvalue), picking $e^{i\theta} = \bar{\lambda}/|\lambda|$ gives
+\[
+\rho \gamma^2 - 2(\rho - 1)\gamma |\lambda| + (\rho - 2)|\lambda|^2
+\;=\; (|\lambda| - \gamma)\bigl((\rho - 2)|\lambda| - \rho \gamma\bigr) \;\ge\; 0.
+\]
+Since $\rho - 2 \le 0$ and $\rho \gamma > 0$, the second factor is strictly negative, forcing $|\lambda| \le \gamma$ and therefore $r(A) \le \gamma$.
+
+For part~(c), let $\tilde{\gamma} := \frac{\rho}{\tilde{\rho}}\gamma$.
+Direct expansion using $\rho + \tilde{\rho} = 2$ (verified formally in Lean~4 as \texttt{crho\_\allowbreak duality\_\allowbreak quadratic}) gives
+\begin{equation}
+\label{eq:duality-id}
+\rho \tilde{\rho}^2 \gamma^2 \|x\|^2 - 2(\rho - 1)\rho \tilde{\rho} \gamma \RePart\langle e^{i\theta} A x, x \rangle + (\rho - 2)\rho^2 \|A x\|^2
+\;=\; \rho \tilde{\rho}\,\langle H_A(\theta + \pi; \tilde{\rho}, \tilde{\gamma}) x, x \rangle.
+\end{equation}
+Dividing by $\tilde{\rho}^2 > 0$ shows $H_A(\theta; \rho, \gamma) \succeq 0$ for all $\theta$ if and only if $H_A(\theta; \tilde{\rho}, \tilde{\gamma}) \succeq 0$ for all $\theta$, which by part~(a) implies $\omega_\rho(A) = \frac{\tilde{\rho}}{\rho}\,\omega_{\tilde{\rho}}(A)$.
+\end{proof}
+
+Next we record the elementary algebraic properties of the optimality curve~\eqref{eq:quartic}.
+
+\begin{lemma}[Parametrization and Positivity of Curve Invariants]
+\label{lem:curve}
+For every $a \ge 1$, let $D(a) := \sqrt{a^6 - a^4 + 1} \ge 1$ and $s(a) := \frac{-a + D(a)}{a^2 + 1}$.
+\begin{enumerate}
+\item[(a)] For $a \ge 1$ and $s \ge 0$, the quartic~\eqref{eq:quartic} holds if and only if $s = s(a)$.
+Moreover, $a \mapsto s(a)$ is a strictly increasing $C^\infty$ bijection from $[1, \infty)$ onto $[0, \infty)$ satisfying $s(1) = 0$, $s(2) = 1$, and
+\begin{equation}
+\label{eq:sprime}
+s'(a) \;=\; \frac{(a^2 - 1)\bigl(a^3 + 3 a + s(a)\bigr)}{(a^2 + 1)^2\,D(a)} \;>\; 0 \qquad (a > 1).
+\end{equation}
+\item[(b)] For every $a > 1$ and $s = s(a) > 0$, set $\rho := 1 + s$, $P := a^2 + s a - 1$, $Q := a^2 + s a + s^2 - 1$,
+\[
+r_+ := s\sqrt{\frac{a(a + s)}{P Q}}, \qquad
+\mu := \frac{1}{\rho}\sqrt{\frac{a(a + s) Q}{P}}, \qquad
+r_- := \mu r_+ = \frac{s a (a + s)}{\rho P},
+\]
+and $\kappa := -\bigl(\rho r_-^2 - 2 s r_- + s - 1\bigr)$.
+Then $P > 0$, $Q > 0$, and the following exact algebraic factorizations hold:
+\begin{align}
+1 - r_+^2 &\;=\; \frac{(a^2 - 1)\bigl((a + s)^2 - 1\bigr)}{P Q} \;>\; 0, \label{eq:1-rp2}\\
+1 - r_- &\;=\; \frac{(a - 1)(a + s + 1)}{\rho P} \;>\; 0, \label{eq:1-rm}\\
+\kappa &\;=\; \frac{(a^2 - 1)\bigl((a + s)^2 - 1\bigr)}{\rho P^2} \;>\; 0, \label{eq:kappa-fac}\\
+\mu^2 - 1 &\;=\; \frac{2 s \bigl(a(a + s)(a - 1) + s + 1\bigr)}{\rho^2 P} \;>\; 0. \label{eq:mu-gt-1}
+\end{align}
+In particular, $0 < r_+ < 1$, $0 < r_- < 1$, $\mu > 1$, and $C_{\mathrm{tree}}(1 + s) > 1$ for every $a > 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Completing the square in $s$ gives the universal polynomial identity (verified formally in Lean~4 as \texttt{quartic\_\allowbreak iff\_\allowbreak discriminant})
+\[
+(a^2 + 1)\bigl((a^2 - 1)^2 - s^2(a^2 + 1) - 2 s a\bigr)
+\;=\; (a^6 - a^4 + 1) - \bigl((a^2 + 1) s + a\bigr)^2.
+\]
+Since $a \ge 1$ implies $a^6 - a^4 + 1 = a^4(a^2 - 1) + 1 \ge a^2$ (with equality only at $a = 1$), the unique nonnegative root is $s = s(a) = (-a + D(a))/(a^2 + 1)$, with $s(1) = 0$, $s(2) = (-2 + \sqrt{49})/5 = 1$, and $s(a) \sim a$ as $a \to \infty$.
+Implicit differentiation of~\eqref{eq:quartic} yields
+\[
+\bigl((a^2 + 1) s + a\bigr)\,s'(a) \;=\; 2 a (a^2 - 1) - s(a s + 1).
+\]
+Multiplying by $(a^2 + 1)$ and subtracting $a$ times~\eqref{eq:quartic} gives the exact identity (\texttt{s\_\allowbreak prime\_\allowbreak numerator\_\allowbreak identity} in Lean~4)
+\[
+(a^2 + 1)\bigl(2 a(a^2 - 1) - s(a s + 1)\bigr) \;=\; (a^2 - 1)(a^3 + 3 a + s) \;>\; 0 \qquad (a > 1),
+\]
+and since $(a^2 + 1) s + a = D(a) > 0$, dividing by $(a^2 + 1) D(a)$ gives~\eqref{eq:sprime}.
+
+For part~(b), $a > 1$ and $s > 0$ immediately imply $P > 0$ and $Q > 0$.
+Since $Q = P + s^2$ and $P - a(a + s) = -1$, we have
+\[
+PQ - s^2 a(a + s) \;=\; P^2 + s^2\bigl(P - a(a + s)\bigr) \;=\; P^2 - s^2
+\;=\; (P - s)(P + s) \;=\; (a^2 - 1)\bigl((a + s)^2 - 1\bigr),
+\]
+because $P - s = (a - 1)(a + s + 1)$ and $P + s = (a + 1)(a + s - 1)$, proving~\eqref{eq:1-rp2}.
+Identities~\eqref{eq:1-rm} and~\eqref{eq:kappa-fac} are universal polynomial identities in $(a, s)$ (verified as \texttt{one\_minus\_r\_minus\_identity} and \texttt{kappa\_identity} in Lean~4, and checked in $\mathbb{Q}(a)[D]$ in \texttt{verify\_zero\_float.py}).
+For~\eqref{eq:mu-gt-1}, expanding modulo~\eqref{eq:quartic} yields
+\[
+a(a + s) Q - (s + 1)^2 P \;=\; \bigl[(a^2 - 1)^2 - s^2(a^2 + 1) - 2 s a\bigr] + 2 s\bigl(a(a + s)(a - 1) + s + 1\bigr) \;>\; 0.
+\]
+Finally, $C_{\mathrm{tree}}(1 + s)^2 - 1 = \frac{(a + s) P - a Q}{a Q} = \frac{s(a^2 - 1)}{a Q} > 0$, so $C_{\mathrm{tree}}(1 + s) > 1$.
+\end{proof}
+
+\section{Proof of the Upper Bound for $1 < \rho \le 2$ (Theorem~\ref{thm:main})}
+\label{sec:upper}
+
+By Holbrook duality~\eqref{eq:Cmix-sym} and the trivial case $\rho = 1$, it suffices to prove Theorem~\ref{thm:main} for $\rho \in (1, 2]$.
+Fix $\rho \in (1, 2]$, set $s := \rho - 1 \in (0, 1]$, and let $a = a(s) \in (1, 2]$ be the unique root of~\eqref{eq:quartic}.
+Write $C := C_{\mathrm{tree}}(\rho) = \sqrt{(a+s)P/(aQ)} > 1$, and recall the positive invariants $P, Q, r_+, \mu, r_-, \kappa$ from Lemma~\ref{lem:curve}(b).
+
+Throughout this section we fix a complex Hilbert space $\mathcal{H}$, commuting operators $S, T \in \BH$ with $ST = TS$, $\|S\| \le 1$, and $\omega_\rho(T) \le 1$, and a vector $h \in \mathcal{H}$.
+Because replacing $S$ by $e^{i\theta} S$ preserves $ST = TS$ and $\|S\| \le 1$, Lemma~\ref{lem:crho-char}(a) reduces $\omega_\rho(ST) \le C$ to proving the single scalar inequality
+\begin{equation}
+\label{eq:target-ineq}
+\rho C^2 \|h\|^2 - 2 s C \RePart\langle ST h, h \rangle + (s - 1) \|ST h\|^2 \;\ge\; 0
+\end{equation}
+for every $h \in \mathcal{H}$, together with $r(ST) \le C$.
+
+\subsection{Resolvent Closure, Geometric Gram Sums, and the $8 \times 8$ Parseval Matrix}
+
+Define the exact algebraic resolvent ratio $t \in \mathbb{Q}(a)[D]$ and scalar parameter $g := t \mu$:
+\begin{equation}
+\label{eq:t-def}
+t \;:=\; \frac{s^2 \bigl(8 a^3 s^2 + 6 a^3 + 8 a^2 s^3 + 20 a^2 s + 17 a s^2 - 3 a + 7 s^3 - 7 s\bigr)}{a\,(a + s)^2 P Q},
+\qquad
+g \;:=\; t \mu.
+\end{equation}
+As certified in Proposition~\ref{prop:dual-cert} below, $0 < t < 1$ and $0 < g < 1$ for every $a \in (1, 2]$.
+
+\begin{lemma}[Resolvent Closure and Convergence]
+\label{lem:resolvent}
+Let $S, T \in \BH$ commute with $\|S\| \le 1$ and $\omega_\rho(T) \le 1$.
+Then $r(T) \le 1$, $r(ST) \le 1 < C$, and $I - g ST$ is boundedly invertible.
+For any $h \in \mathcal{H}$, define
+\begin{equation}
+\label{eq:vz-def}
+v \;:=\; ST h,
+\qquad
+z \;:=\; ST (I - g ST)^{-1} h \;=\; \sum_{n=1}^\infty g^{n-1} (ST)^n h.
+\end{equation}
+Then the closure identity
+\begin{equation}
+\label{eq:closure}
+ST z \;=\; \frac{1}{g}(z - v)
+\end{equation}
+holds.
+Moreover, writing $V : \mathbb{C}^3 \to \mathcal{H}$ for the linear map $V(u_1, u_2, u_3)^\top := u_1 h + u_2 v + u_3 z$ and defining the $3 \times 3$ Hermitian positive semidefinite Gram matrices
+\[
+G_0 := V^* V, \qquad G_{-1} := (TV)^*(TV),
+\]
+the geometric operator-Gram series
+\begin{equation}
+\label{eq:Sigma-def}
+\Sigma_+ \;:=\; \sum_{q=1}^\infty r_+^{2(q-1)} (S^q V)^*(S^q V),
+\qquad
+\Sigma_- \;:=\; \sum_{m=2}^\infty r_-^{2(m-2)} (T^m V)^*(T^m V)
+\end{equation}
+converge absolutely in $M_3(\mathbb{C})$ to Hermitian positive semidefinite matrices.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:crho-char}(b), $\|T^n\| \le \rho$ for all $n \ge 1$.
+Because $ST = TS$ and $\|S\| \le 1$, we have $\|(ST)^n\| = \|S^n T^n\| \le \|S\|^n \|T^n\| \le \rho$ for every $n \ge 1$.
+Hence $r(T) \le 1$ and $r(ST) \le 1 < C$.
+Since $0 < g < 1$, the Neumann series $(I - g ST)^{-1} = \sum_{n=0}^\infty g^n (ST)^n$ converges in norm, and
+\[
+g ST z \;=\; \sum_{n=1}^\infty g^n (ST)^{n+1} h \;=\; \sum_{k=2}^\infty g^{k-1} (ST)^k h \;=\; z - v,
+\]
+giving~\eqref{eq:closure}.
+Since $\|S^q\| \le 1$ and $\|T^m\| \le \rho$, the $q$-th summand of $\Sigma_+$ has norm at most $r_+^{2(q-1)}\|V\|^2$ and the $m$-th summand of $\Sigma_-$ has norm at most $\rho^2 r_-^{2(m-2)}\|V\|^2$; both series converge absolutely because $0 < r_+ < 1$ and $0 < r_- < 1$ by Lemma~\ref{lem:curve}(b).
+\end{proof}
+
+Introduce the two real $2 \times 3$ matrices
+\begin{equation}
+\label{eq:PC-def}
+P_0 \;:=\; \begin{pmatrix} 1 & 0 & 0 \\ 0 & 0 & 1 \end{pmatrix},
+\qquad
+C_0 \;:=\; \begin{pmatrix} 0 & 1 & 0 \\ 0 & -1/g & 1/g \end{pmatrix}.
+\end{equation}
+The defining property of $(P_0, C_0)$ is that for every $u_+ = (u_1, u_2)^\top \in \mathbb{C}^2$,
+\begin{equation}
+\label{eq:ST-intertwine}
+V P_0^\top u_+ \;=\; u_1 h + u_2 z,
+\qquad
+ST(V P_0^\top u_+) \;=\; u_1 v + u_2 \frac{z - v}{g} \;=\; V C_0^\top u_+.
+\end{equation}
+
+\begin{lemma}[Universal $8 \times 8$ Parseval Inequality and Contraction LMIs]
+\label{lem:parseval}
+Under the hypotheses of Lemma~\ref{lem:resolvent}, define the $8 \times 8$ block Hermitian matrix
+\begin{equation}
+\label{eq:Mrho-def}
+M_\rho \;:=\; \begin{pmatrix}
+B_{++} & B_{+0} & 0_{2 \times 3} \\
+B_{+0}^* & B_{00} & B_{0-} \\
+0_{3 \times 2} & B_{0-}^* & B_{--}
+\end{pmatrix} \;\in\; M_8(\mathbb{C}),
+\end{equation}
+whose blocks (of sizes $2, 3, 3$) are given by
+\begin{align}
+B_{++} &\;:=\; \rho\,P_0 \Sigma_+ P_0^\top - s r_+ \bigl(C_0 \Sigma_+ P_0^\top + P_0 \Sigma_+ C_0^\top\bigr) + (s - 1)\,C_0 \bigl(G_0 + r_+^2 \Sigma_+\bigr) C_0^\top, \label{eq:Bpp}\\
+B_{+0} &\;:=\; -s\,C_0 G_0, \qquad
+B_{00} \;:=\; \rho\,G_0 + (s - 1)\,G_{-1}, \qquad
+B_{0-} \;:=\; -s\,G_{-1}, \label{eq:Bp0-B00}\\
+B_{--} &\;:=\; \rho\bigl(G_{-1} + r_-^2 \Sigma_-\bigr) - 2 s r_- \Sigma_- + (s - 1)\,\Sigma_-. \label{eq:Bmm}
+\end{align}
+Then $M_\rho \succeq 0$, and the following three contraction matrix inequalities hold:
+\begin{align}
+\Delta_1 &\;:=\; G_0 - (1 - r_+^2)\,\Sigma_+ \;\succeq\; 0, \label{eq:LMI1}\\
+\Delta_2 &\;:=\; P_0 G_{-1} P_0^\top - C_0 G_0 C_0^\top \;\succeq\; 0, \label{eq:LMI2}\\
+\Delta_3 &\;:=\; P_0 \Sigma_- P_0^\top - C_0 \bigl(G_{-1} + r_-^2 \Sigma_-\bigr) C_0^\top \;\succeq\; 0. \label{eq:LMI3}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+To prove $M_\rho \succeq 0$, let $u = (u_+, u_0, u_-)^\top \in \mathbb{C}^2 \oplus \mathbb{C}^3 \oplus \mathbb{C}^3$ be arbitrary, and define the strongly continuous $\mathcal{H}$-valued Fourier series
+\[
+x(\theta) \;:=\; \sum_{q=1}^\infty e^{i q \theta} r_+^{q-1} S^q (V P_0^\top u_+) \;+\; V u_0 \;+\; \sum_{m=1}^\infty e^{-i m \theta} r_-^{m-1} T^m (V u_-),
+\qquad \theta \in [0, 2\pi).
+\]
+Using $ST = TS$ and~\eqref{eq:ST-intertwine}, multiplying $T x(\theta)$ by $e^{-i\theta}$ shifts each Fourier frequency cleanly:
+\[
+e^{-i\theta} T x(\theta) \;=\; V C_0^\top u_+ \;+\; \sum_{q=1}^\infty e^{i q \theta} r_+^q S^q (V C_0^\top u_+) \;+\; e^{-i\theta} T V u_0 \;+\; \sum_{m=2}^\infty e^{-i m \theta} r_-^{m-2} T^m (V u_-).
+\]
+Because $\omega_\rho(T) \le 1$, Lemma~\ref{lem:crho-char}(a) gives $\langle H_T(-\theta; \rho, 1) x(\theta), x(\theta) \rangle \ge 0$ for every $\theta \in [0, 2\pi)$.
+Integrating over $\theta \in [0, 2\pi)$ and applying Parseval's identity mode by mode yields
+\[
+0 \;\le\; \frac{1}{2\pi}\int_0^{2\pi} \Bigl(\rho\|x(\theta)\|^2 - 2 s \RePart\langle e^{-i\theta} T x(\theta), x(\theta) \rangle + (s - 1)\|T x(\theta)\|^2\Bigr)\,d\theta
+\;=\; u^* M_\rho u,
+\]
+where the frequency-$q$ ($q \ge 1$) inner products assemble $B_{++}$, frequency~$0$ gives $B_{+0}$, $B_{+0}^*$, and $\rho G_0 + (s - 1) C_0 G_0 C_0^\top$, frequency~$-1$ gives $(s - 1) G_{-1}$, $B_{0-}$, $B_{0-}^*$, and $\rho G_{-1}$, and frequencies~$-m$ ($m \ge 2$) assemble the remaining $\Sigma_-$ terms in $B_{--}$.
+Hence $M_\rho \succeq 0$.
+
+For the contraction inequalities~\eqref{eq:LMI1}--\eqref{eq:LMI3}, $\|S\| \le 1$ gives $(S^{q+1} V)^*(S^{q+1} V) \preceq (S^q V)^*(S^q V)$ for every $q \ge 0$; multiplying by $r_+^{2q}$ and summing over $q \ge 0$ yields $\Sigma_+ \preceq G_0 + r_+^2 \Sigma_+$, which is~\eqref{eq:LMI1}.
+For~\eqref{eq:LMI2}, commutation $ST = TS$ and~\eqref{eq:ST-intertwine} give $S(T V P_0^\top u_+) = ST V P_0^\top u_+ = V C_0^\top u_+$, whence
+\[
+u_+^* (C_0 G_0 C_0^\top) u_+ \;=\; \|S(T V P_0^\top u_+)\|^2 \;\le\; \|T V P_0^\top u_+\|^2 \;=\; u_+^* (P_0 G_{-1} P_0^\top) u_+
+\]
+for every $u_+ \in \mathbb{C}^2$.
+Finally, for every $m \ge 1$, $S(T^{m+1} V P_0^\top u_+) = T^m(ST V P_0^\top u_+) = T^m V C_0^\top u_+$, so $\|T^m V C_0^\top u_+\|^2 \le \|T^{m+1} V P_0^\top u_+\|^2$; multiplying by $r_-^{2(m-1)}$ and summing over $m \ge 1$ gives~\eqref{eq:LMI3}.
+\end{proof}
+
+\subsection{Exact Algebraic Dual Certificate over $\mathbb{Q}(a)[\sqrt{a^6 - a^4 + 1}]$}
+
+We now exhibit the explicit rank-$1$ dual vector $\xi \in \mathbb{R}^8$ and dual positive semidefinite matrices $(Y_M, Y_{s0}, Y_{s,-1}, Y_{s,-2}, S_+, S_{-1}, S_-)$ that assemble the target quadratic form~\eqref{eq:target-ineq} identically across all $a \in (1, 2]$.
+
+Define the positive algebraic scalars
+\begin{equation}
+\label{eq:L0-x0-alpha}
+L_0 \;:=\; \frac{a}{2 a + s}\,C^2 \;=\; \frac{(a + s) P}{(2 a + s) Q},
+\qquad
+x_0 \;:=\; \sqrt{L_0},
+\qquad
+\alpha \;:=\; \frac{1}{\mu(1 - t)},
+\end{equation}
+and the exact coordinates of $\xi := (x_1, x_2, x_0, 0, 0, y_1, 0, y_3)^\top \in \mathbb{R}^8$:
+\begin{equation}
+\label{eq:xi-coords}
+\begin{aligned}
+y_1 &\;:=\; \frac{r_- (1 - t)}{1 - r_+^2}\,x_0, &
+y_3 &\;:=\; y_1 (g - r_- r_+), &
+c_c &\;:=\; \frac{\kappa\,y_1 r_- x_0}{\mu \alpha}, \\
+x_1 &\;:=\; \rho \kappa C x_0 \;=\; \frac{\rho \kappa s(a + s)}{Q}\,\frac{C}{r_+}\,x_0, &
+x_2 &\;:=\; \frac{x_0 / C - x_1}{\alpha}.
+\end{aligned}
+\end{equation}
+Set $Y_M := \xi \xi^\top \in M_8(\mathbb{R})$ and $Y_{s,-2} := c_c \begin{pmatrix}1\\ g\end{pmatrix}\begin{pmatrix}1 & g\end{pmatrix} \in M_2(\mathbb{R})$.
+Write $W_{++} := \begin{pmatrix}x_1\\ x_2\end{pmatrix}\begin{pmatrix}x_1 & x_2\end{pmatrix}$, $W_{+0} := \begin{pmatrix}x_1\\ x_2\end{pmatrix}\begin{pmatrix}x_0 & 0 & 0\end{pmatrix}$, $W_{00} := \operatorname{diag}(x_0^2, 0, 0)$, $W_{0-} := \begin{pmatrix}x_0\\ 0\\ 0\end{pmatrix}\begin{pmatrix}y_1 & 0 & y_3\end{pmatrix}$, and $W_{--} := \begin{pmatrix}y_1\\ 0\\ y_3\end{pmatrix}\begin{pmatrix}y_1 & 0 & y_3\end{pmatrix}$.
+Define the remaining five real symmetric dual matrices in exact closed form by
+\begin{align}
+S_- &\;:=\; -P_0^\top Y_{s,-2} P_0 + r_-^2\,C_0^\top Y_{s,-2} C_0 + \kappa\,W_{--}, \label{eq:Sm-def}\\
+M_{\mathrm{aux}} &\;:=\; C_0^\top Y_{s,-2} C_0 - (s - 1) W_{00} + s (W_{0-} + W_{0-}^\top) - \rho W_{--}, \label{eq:Maux-def}
+\end{align}
+where $M_{\mathrm{aux}}$ is supported strictly on coordinates $\{0, 2\}$ (since $C_0^\top Y_{s,-2} C_0 = \operatorname{diag}(0, 0, c_c)$).
+Writing the nonzero $2 \times 2$ entries of $M_{\mathrm{aux}}$ as $m_{00}, m_{02}, m_{22}$ and setting
+\begin{equation}
+\label{eq:Ysm1-def}
+r_0 := m_{00} + \alpha m_{02}, \qquad
+r_2 := m_{02} + \alpha m_{22}, \qquad
+d_b := r_0 + \alpha r_2, \qquad
+Y_{s,-1} := \frac{1}{d_b}\begin{pmatrix}r_0\\ r_2\end{pmatrix}\begin{pmatrix}r_0 & r_2\end{pmatrix},
+\end{equation}
+we define
+\begin{align}
+S_{-1} &\;:=\; M_{\mathrm{aux}} - P_0^\top Y_{s,-1} P_0, \label{eq:Sm1-def}\\
+E_{\mathrm{sc}} &\;:=\; \begin{pmatrix} \rho C^2 & -s C & 0 \\ -s C & s - 1 & 0 \\ 0 & 0 & 0 \end{pmatrix}, \label{eq:Esc-def}\\
+Y_{s0} &\;:=\; E_{\mathrm{sc}} + C_0^\top Y_{s,-1} C_0 - (s - 1) C_0^\top W_{++} C_0 - \rho W_{00} + s\bigl(C_0^\top W_{+0} + W_{+0}^\top C_0\bigr), \label{eq:Ys0-def}\\
+S_+ &\;:=\; (1 - r_+^2) Y_{s0} - \rho P_0^\top W_{++} P_0 + s r_+ \bigl(C_0^\top W_{++} P_0 + P_0^\top W_{++} C_0\bigr) - (s - 1) r_+^2 C_0^\top W_{++} C_0. \label{eq:Sp-def}
+\end{align}
+
+\begin{proposition}[Universal Exact Dual Certificate on {$(1, 2]$}]
+\label{prop:dual-cert}
+For every $a \in (1, 2]$ (equivalently every $\rho = 1 + s(a) \in (1, 2]$):
+\begin{enumerate}
+\item[(a)] Every scaled invariant lies in the quadratic function field $\mathbb{Q}(a)[D]$ (where $D = \sqrt{a^6 - a^4 + 1}$): upon conjugating $Y_{s0}$ and $S_+$ by $D_{\mathrm{sc}} := \operatorname{diag}(r_+, 1, 1)$ and dividing $S_-, S_{-1}$ by $L_0$, every matrix entry is an exact element of $\mathbb{Q}(a)[D]$.
+\item[(b)] The scalar parameters satisfy $0 < t < 1$, $0 < g < 1$, $c_c > 0$, and $d_b > 0$.
+\item[(c)] All four dual determinants vanish identically in $\mathbb{Q}(a)[D]$:
+\begin{equation}
+\label{eq:four-dets}
+\det(S_-|_{\{0,2\}}) \;=\; \det(S_{-1}|_{\{0,2\}}) \;=\; \det(Y_{s0}) \;=\; \det(S_+) \;=\; 0.
+\end{equation}
+\item[(d)] The two leading $2 \times 2$ principal minors of $D_{\mathrm{sc}} Y_{s0} D_{\mathrm{sc}}$ and $D_{\mathrm{sc}} S_+ D_{\mathrm{sc}}$ are exactly divisible by $(1 - s) = (2 - \rho)$ in $\mathbb{Q}(a)[D]$, and the resulting eleven scalar witnesses
+\begin{equation}
+\label{eq:eleven-witnesses}
+\begin{aligned}
+&t,\;\; 1 - t,\;\; 1 - g^2,\;\; \frac{c_c}{L_0},\;\; \frac{d_b}{L_0},\;\; \frac{(S_-)_{00}}{L_0},\;\; \frac{(S_{-1})_{00}}{L_0}, \\
+&r_+^2 (Y_{s0})_{00},\;\; \frac{\operatorname{minor}_{22}(D_{\mathrm{sc}} Y_{s0} D_{\mathrm{sc}})}{1 - s},\;\; r_+^2 (S_+)_{00},\;\; \frac{\operatorname{minor}_{22}(D_{\mathrm{sc}} S_+ D_{\mathrm{sc}})}{1 - s}
+\end{aligned}
+\end{equation}
+are all strictly positive on $a \in (1, 2]$, certified without subdivision by pure-integer Bernstein expansions on $[1, 2]$.
+\item[(e)] Consequently, all seven dual matrices $Y_M, Y_{s0}, Y_{s,-1}, Y_{s,-2}, S_+, S_{-1}, S_-$ are positive semidefinite for every $\rho \in (1, 2]$, with $\operatorname{rank}(Y_{s0}) = \operatorname{rank}(S_+) = 2$ for $\rho \in (1, 2)$ collapsing canonically to $\operatorname{rank}(Y_{s0}) = \operatorname{rank}(S_+) = 1$ at the rigidity endpoint $\rho = 2$ ($a = 2, s = 1, D = 7, C^2 = 5/4, L_0 = 1/2, t = 7/15, r_+^2 = 1/5, r_- = 3/5$).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Because $C/r_+ = P/(a s)$ and $\mu/r_+ = Q/(s \rho)$ are rational functions of $(a, s)$ with no extra square roots, substituting $G := g/r_+ = t\mu/r_+$, $\hat{A} := r_+ \alpha = (r_+/\mu)/(1-t)$, $\hat{y}_1 := y_1/x_0$, $\hat{y}_3 := y_3/(r_+ x_0) = \hat{y}_1(G - r_-)$, $\hat{c}_c := c_c/L_0$, $\hat{x}_1 := (r_+/x_0) x_1 = \rho \kappa s(a + s)/Q$, and $\hat{x}_2 := x_2 / x_0 = (r_+/C - \hat{x}_1)/\hat{A}$ eliminates every square root other than $D = \sqrt{a^6 - a^4 + 1}$ appearing in $s = (-a + D)/(a^2 + 1)$.
+All matrix entries of $S_-/L_0$, $S_{-1}/L_0$, $D_{\mathrm{sc}} Y_{s0} D_{\mathrm{sc}}$, and $D_{\mathrm{sc}} S_+ D_{\mathrm{sc}}$ therefore lie in $\mathbb{Q}(a)[D]$ (note that the $(1, 1)$ coordinate of $S_-$ and $S_{-1}$ is identically zero because $P_0, W_{00}, W_{0-}, W_{--}$ have zero middle column and row and $C_0^\top Y_{s,-2} C_0 = \operatorname{diag}(0, 0, c_c)$).
+
+Exact rational-function arithmetic over $\mathbb{Q}(a)[D]$ (checked zero-float in \texttt{python/\allowbreak verify\_\allowbreak zero\_\allowbreak float.py}) confirms~\eqref{eq:four-dets} identically and confirms that $\operatorname{minor}_{22}(D_{\mathrm{sc}} Y_{s0} D_{\mathrm{sc}})$ and $\operatorname{minor}_{22}(D_{\mathrm{sc}} S_+ D_{\mathrm{sc}})$ are exactly divisible by $(1 - s)$.
+For each of the eleven quantities $w(a) = (U(a) + V(a) D(a))/\operatorname{Den}(a)$ in~\eqref{eq:eleven-witnesses} (with primitive polynomials $\operatorname{Den}, U, V \in \mathbb{Z}[a]$), positivity on $a \in (1, 2]$ is established by the M\"obius--Bernstein transform
+\[
+a \;=\; \frac{2 q + p}{q + p} \qquad (p \ge 0,\; q > 0),
+\]
+which maps $[1, 2]$ onto $[0, \infty]$ via $p/q = (2 - a)/(a - 1)$ and sends every polynomial $F(a) = \sum_{k=0}^d c_k a^k$ to $(q + p)^d F((2q+p)/(q+p)) = \sum_{k=0}^d b_k p^k q^{d-k}$ with exact integer coefficients $b_k \in \mathbb{Z}$.
+Whenever $b_0 > 0$ and $b_k \ge 0$ for all $1 \le k \le d$, $F(a) > 0$ holds unconditionally for every $a \in (1, 2]$ (formally proved as \texttt{pos\_on\_1\_2\_of\_bernstein} in Lean~4).
+For every witness in~\eqref{eq:eleven-witnesses}, $\operatorname{Den}(a)$ has a strictly positive single-interval $[1, 2]$ Bernstein certificate; for $r_+^2 (Y_{s0})_{00}$ and $\operatorname{minor}_{22}(D_{\mathrm{sc}} Y_{s0} D_{\mathrm{sc}})/(1 - s)$, both $U$ and $V$ have strictly positive single-interval $[1, 2]$ Bernstein certificates; and for the remaining nine witnesses, the positive sign polynomial ($U$ or $V$) and the exact algebraic norm polynomial ($U^2 - V^2(a^6 - a^4 + 1)$ or $V^2(a^6 - a^4 + 1) - U^2$) both have strictly positive single-interval $[1, 2]$ Bernstein certificates (all $33$ integer polynomials have $0$ negative Bernstein coefficients on $[1, 2]$, checked both in \texttt{python/verify\_zero\_float.py} and formally by kernel \texttt{decide} in \texttt{HolbrookCrho/BernsteinCerts.lean}).
+
+Finally, since $Y_M, Y_{s,-1}, Y_{s,-2}$ are rank-$1$ outer products with positive scalars $1, 1/d_b, c_c$, they are PSD.
+For the $2 \times 2$ symmetric blocks $S_-|_{\{0,2\}}$ and $S_{-1}|_{\{0,2\}}$, positive $(0,0)$-entry and vanishing determinant imply rank-$1$ PSD.
+For the $3 \times 3$ symmetric matrices $D_{\mathrm{sc}} Y_{s0} D_{\mathrm{sc}}$ and $D_{\mathrm{sc}} S_+ D_{\mathrm{sc}}$, positive $(0,0)$-entry, strictly positive leading $2 \times 2$ minor on $a \in (1, 2)$, and vanishing $3 \times 3$ determinant imply rank-$2$ PSD for every $a \in (1, 2)$ (by Sylvester's criterion on the upper-left $2 \times 2$ block plus zero determinant), and by continuity (or direct evaluation at $a = 2, D = 7$) rank-$1$ PSD at $a = 2$.
+Congruence by the invertible diagonal matrix $D_{\mathrm{sc}}^{-1}$ preserves positive semidefiniteness and rank, completing the proof.
+\end{proof}
+
+\subsection{Completion of the Proof of Theorem~\ref{thm:main} via Frobenius Assembly}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $\rho \in (1, 2]$, $s = \rho - 1$, $a = a(s) \in (1, 2]$, and $S, T \in \BH$ commute with $\|S\| \le 1$, $\omega_\rho(T) \le 1$.
+For any $h \in \mathcal{H}$, form the Hermitian PSD matrices $G_0, G_{-1}, \Sigma_+, \Sigma_-$ and $M_\rho, \Delta_1, \Delta_2, \Delta_3$ from Lemmas~\ref{lem:resolvent} and~\ref{lem:parseval}, and the real symmetric PSD dual matrices from Proposition~\ref{prop:dual-cert}.
+Expanding the Frobenius inner product $\tr(Y_M M_\rho) = \xi^\top M_\rho \xi$ by blocks using~\eqref{eq:Mrho-def}--\eqref{eq:Bmm} and comparing coefficients of the four Gram matrices $G_0, G_{-1}, \Sigma_+, \Sigma_-$ yields:
+\begin{itemize}
+\item Coefficient of $G_0$ in $\tr(Y_M M_\rho) + \tr(Y_{s0} \Delta_1) + \tr(Y_{s,-1}\Delta_2)$:
+\[
+(s - 1) C_0^\top W_{++} C_0 - s\bigl(C_0^\top W_{+0} + W_{+0}^\top C_0\bigr) + \rho W_{00} + Y_{s0} - C_0^\top Y_{s,-1} C_0 \;=\; E_{\mathrm{sc}}
+\]
+identically by~\eqref{eq:Ys0-def}.
+\item Coefficient of $\Sigma_+$ in $\tr(Y_M M_\rho) + \tr(Y_{s0} \Delta_1) + \tr(S_+ \Sigma_+)$:
+\[
+\rho P_0^\top W_{++} P_0 - s r_+\bigl(C_0^\top W_{++} P_0 + P_0^\top W_{++} C_0\bigr) + (s - 1) r_+^2 C_0^\top W_{++} C_0 - (1 - r_+^2) Y_{s0} + S_+ \;=\; 0
+\]
+identically by~\eqref{eq:Sp-def}.
+\item Coefficient of $G_{-1}$ in $\tr(Y_M M_\rho) + \tr(Y_{s,-1}\Delta_2) + \tr(Y_{s,-2}\Delta_3) + \tr(S_{-1} G_{-1})$:
+\[
+(s - 1) W_{00} - s\bigl(W_{0-} + W_{0-}^\top\bigr) + \rho W_{--} + P_0^\top Y_{s,-1} P_0 - C_0^\top Y_{s,-2} C_0 + S_{-1} \;=\; 0
+\]
+identically by~\eqref{eq:Maux-def} and~\eqref{eq:Sm1-def}.
+\item Coefficient of $\Sigma_-$ in $\tr(Y_M M_\rho) + \tr(Y_{s,-2}\Delta_3) + \tr(S_- \Sigma_-)$:
+\[
+\underbrace{\bigl(\rho r_-^2 - 2 s r_- + s - 1\bigr)}_{=\;-\kappa} W_{--} + P_0^\top Y_{s,-2} P_0 - r_-^2 C_0^\top Y_{s,-2} C_0 + S_- \;=\; 0
+\]
+identically by~\eqref{eq:Sm-def}.
+\end{itemize}
+Summing these four exact matrix identities gives the Hilbert-space sum-of-squares identity
+\begin{equation}
+\label{eq:master-sos}
+\begin{aligned}
+\rho C^2 \|h\|^2 &- 2 s C \RePart\langle ST h, h \rangle + (s - 1)\|ST h\|^2
+\;=\; \tr(E_{\mathrm{sc}} G_0) \\
+&\;=\; \tr(Y_M M_\rho) + \tr(Y_{s0}\Delta_1) + \tr(Y_{s,-1}\Delta_2) + \tr(Y_{s,-2}\Delta_3) \\
+&\qquad + \tr(S_+ \Sigma_+) + \tr(S_{-1} G_{-1}) + \tr(S_- \Sigma_-).
+\end{aligned}
+\end{equation}
+Every dual matrix on the right-hand side of~\eqref{eq:master-sos} is real symmetric PSD (Proposition~\ref{prop:dual-cert}(e)), and every primal matrix $M_\rho, \Delta_1, \Delta_2, \Delta_3, \Sigma_+, G_{-1}, \Sigma_-$ is Hermitian PSD (Lemmas~\ref{lem:resolvent} and~\ref{lem:parseval}).
+Because $\tr(A B) \ge 0$ for any two Hermitian PSD matrices $A, B$, every term on the right-hand side of~\eqref{eq:master-sos} is nonnegative, proving~\eqref{eq:target-ineq}.
+Replacing $S$ by $e^{i\theta} S$ establishes $H_{ST}(\theta; \rho, C) \succeq 0$ for all $\theta \in [0, 2\pi)$, and since $r(ST) \le 1 < C$, Lemma~\ref{lem:crho-char}(a) yields $\omega_\rho(ST) \le C = C_{\mathrm{tree}}(\rho)$.
+Homogeneity gives $\omega_\rho(ST) \le C_{\mathrm{tree}}(\rho)\,\|S\|\,\omega_\rho(T)$ for all commuting $S, T \in \BH$ and all $\rho \in (1, 2]$.
+Finally, Holbrook duality~\eqref{eq:Cmix-sym} extends the upper bound to all $\rho \in (0, 1)$, while exact sharpness is established by Theorem~\ref{thm:attainment}(a) below.
+\end{proof}
+
+\section{Exact Attainment on $\ell^2(\mathbb{Z}) \oplus \mathbb{C}$ and Lower Bound for $\rho > 2$ (Theorem~\ref{thm:attainment})}
+\label{sec:attainment}
+
+Fix any $\rho > 1$, set $s := \rho - 1 > 0$, let $a = a(s) > 1$ be the unique root of~\eqref{eq:quartic}, and set $b := \sqrt{a^2 - 1} > 0$.
+Let $S := S(a)$ and $T := T(a)$ be the bounded linear operators on $\mathcal{H} = \ell^2(\mathbb{Z}) \oplus \mathbb{C} u_\perp$ defined in~\eqref{eq:ST-tree}.
+
+\begin{lemma}[Partial Isometry, Commutation, and Spectral Radii]
+\label{lem:tree-basic}
+For every $a > 1$:
+\begin{enumerate}
+\item[(a)] $S S^* = P_{\ell^2(\mathbb{Z})}$, so $S$ is a partial isometry with $\|S\| = 1$.
+\item[(b)] $ST = TS$, and the product decomposes orthogonally as $ST = I_{\mathcal{M}_0} \oplus M$, where $\mathcal{M}_0 := \overline{\lspan}\{e_k : k \in \mathbb{Z} \setminus \{0\}\}$ and, in the orthonormal basis $\{e_0, u_\perp\}$,
+\begin{equation}
+\label{eq:M-block}
+M \;=\; \begin{pmatrix} 1 & b \\ 0 & 0 \end{pmatrix}.
+\end{equation}
+\item[(c)] The spectral radii satisfy $r(ST) = 1$ and $r(T) = 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+From~\eqref{eq:ST-tree}, $S$ maps the orthonormal set $\{e_k : k \neq 0\} \cup \{a^{-1} e_0 + (b/a) u_\perp\}$ isometrically onto the orthonormal basis $\{e_k : k \in \mathbb{Z}\}$ of $\ell^2(\mathbb{Z})$ and annihilates $(b/a) e_0 - a^{-1} u_\perp$; hence $S S^* = P_{\ell^2(\mathbb{Z})}$ and $\|S\| = 1$.
+Direct evaluation on every basis vector verifies $ST = TS$ and~\eqref{eq:M-block}:
+\begin{itemize}
+\item $k \notin \{0, 1\}$: $ST e_k = S e_{k-1} = e_k$ and $TS e_k = T e_{k+1} = e_k$;
+\item $k = 1$: $ST e_1 = S(a e_0) = e_1$ and $TS e_1 = T e_2 = e_1$;
+\item $k = 0$: $ST e_0 = S e_{-1} = e_0$ and $TS e_0 = T(a^{-1} e_1) = e_0$;
+\item $u_\perp$: $ST u_\perp = S(b e_{-1}) = b e_0$ and $TS u_\perp = T((b/a) e_1) = b e_0$.
+\end{itemize}
+For part~(c), $ST = I_{\mathcal{M}_0} \oplus M$ has spectrum $\{0, 1\}$, so $r(ST) = 1$.
+For $T$, induction on $n \ge 1$ shows that $T^n e_k = e_{k-n}$ when $k \le 0$ or $k \ge n + 1$, $T^n e_k = a e_{k-n}$ when $1 \le k \le n$, and $T^n u_\perp = b e_{-n}$.
+Thus for every $x = \sum_{k \in \mathbb{Z}} x_k e_k + x_\perp u_\perp \in \mathcal{H}$ and every $n \ge 1$,
+\[
+\|T^n x\|^2 \;=\; \sum_{k \notin \{0, 1, \dots, n\}} |x_k|^2 + a^2 \sum_{k=1}^n |x_k|^2 + |x_0 + b x_\perp|^2 \;\le\; \max(a^2, 1 + b^2)\,\|x\|^2 \;=\; a^2 \|x\|^2.
+\]
+Hence $\|T^n\| = a$ for all $n \ge 1$, giving $r(T) = \lim_{n \to \infty} a^{1/n} = 1$.
+\end{proof}
+
+\begin{proposition}[Exact Evaluation of $\omega_\rho(ST)$]
+\label{prop:wrho-ST}
+For every $\rho > 1$ (with $s = \rho - 1 > 0$) and every $a > 1$,
+\[
+\omega_\rho\bigl(S(a) T(a)\bigr) \;=\; \gamma_{ST} \;:=\; \frac{s + a}{\rho}.
+\]
+\end{proposition}
+
+\begin{proof}
+Since $ST = I_{\mathcal{M}_0} \oplus M$, we have $\omega_\rho(ST) = \max\bigl(\omega_\rho(I), \omega_\rho(M)\bigr) = \max(1, \omega_\rho(M))$.
+Because $a > 1$, we have $\gamma_{ST} = (s + a)/(s + 1) > 1 = r(M)$.
+For any $\theta \in [0, 2\pi)$, the $2 \times 2$ Hermitian matrix $H_M(\theta; \rho, \gamma_{ST})$ has entries
+\begin{align*}
+H_M(\theta)_{00} &\;=\; \rho \gamma_{ST}^2 - 2 s \gamma_{ST} \cos\theta + (s - 1), \\
+H_M(\theta)_{01} &\;=\; -s \gamma_{ST} b e^{i\theta} + (s - 1) b, \\
+H_M(\theta)_{11} &\;=\; \rho \gamma_{ST}^2 + (s - 1) b^2.
+\end{align*}
+Using $b^2 = a^2 - 1$ and $\rho = s + 1$, two universal polynomial identities (\texttt{hm\_diagonal\_perfect\_square} and \texttt{hm\_determinant\_identity} in Lean~4) yield
+\begin{equation}
+\label{eq:HM-identities}
+H_M(\theta)_{11} \;=\; \frac{(s a + 1)^2}{s + 1} \;>\; 0,
+\qquad
+\det H_M(\theta; \rho, \gamma_{ST}) \;=\; 2 s (s + 1)\,\gamma_{ST}^3\,(1 - \cos\theta) \;\ge\; 0
+\end{equation}
+for every $\theta \in [0, 2\pi)$, with $\det H_M(0; \rho, \gamma_{ST}) = 0$.
+Thus $H_M(\theta; \rho, \gamma_{ST}) \succeq 0$ for all $\theta$, giving $\omega_\rho(M) \le \gamma_{ST}$ by Lemma~\ref{lem:crho-char}(a).
+
+Moreover, at $\theta = 0$ the vector $v_M := (s a + 1, b)^\top$ satisfies
+\[
+H_M(0)_{01}(s a + 1) + H_M(0)_{11} b
+\;=\; \frac{b(s a + 1)}{s + 1}\bigl(-s(s + a) + (s^2 - 1) + (s a + 1)\bigr) \;=\; 0,
+\]
+and since $\det H_M(0; \rho, \gamma_{ST}) = 0$ with $H_M(0)_{11} > 0$, it follows that $H_M(0; \rho, \gamma_{ST}) v_M = 0$.
+Because $\|v_M\|^2 = (s a + 1)^2 + a^2 - 1 = a\bigl((s^2 + 1) a + 2 s\bigr)$ and $\langle M v_M, v_M \rangle = (s a + 1)(s a + a^2) = a(a + s)(s a + 1)$, the $\gamma$-derivative at $\gamma = \gamma_{ST}$ is strictly positive:
+\[
+\frac{\partial}{\partial\gamma}\langle H_M(0; \rho, \gamma) v_M, v_M \rangle\Big|_{\gamma = \gamma_{ST}}
+\;=\; 2\bigl(\rho \gamma_{ST} \|v_M\|^2 - s\langle M v_M, v_M \rangle\bigr)
+\;=\; 2 a (a + s)^2 \;>\; 0.
+\]
+Hence $\langle H_M(0; \rho, \gamma) v_M, v_M \rangle < 0$ for every $\gamma < \gamma_{ST}$ sufficiently close to $\gamma_{ST}$, proving $\omega_\rho(M) = \gamma_{ST}$ and therefore $\omega_\rho(ST) = \gamma_{ST}$.
+\end{proof}
+
+\begin{proposition}[Exact Five-Square SOS Bound for $\omega_\rho(T(a))$ for All $\rho > 1$]
+\label{prop:wrho-T}
+For every $\rho > 1$ (with $s = \rho - 1 > 0$) and $a = a(s) > 1$ solving~\eqref{eq:quartic}, let $\mu = \mu(a, s) = \frac{1}{\rho}\sqrt{a(a + s) Q / P}$.
+Then $\omega_\rho(T(a)) \le \mu$.
+\end{proposition}
+
+\begin{proof}
+Define the unitary operator $U_\theta \in \BH$ ($\theta \in [0, 2\pi)$) by $U_\theta e_k := e^{i k \theta} e_k$ ($k \in \mathbb{Z}$) and $U_\theta u_\perp := u_\perp$.
+Direct evaluation on every basis vector verifies exact circular unitary symmetry:
+\[
+U_\theta^* T U_\theta e_k = U_\theta^*(e^{i k \theta} e_{k-1}) = e^{i\theta} e_{k-1} = e^{i\theta} T e_k \;\;(k \neq 1),
+\]
+\[
+U_\theta^* T U_\theta e_1 = U_\theta^*(e^{i\theta} a e_0) = e^{i\theta} a e_0 = e^{i\theta} T e_1,
+\qquad
+U_\theta^* T U_\theta u_\perp = U_\theta^*(b e_{-1}) = e^{i\theta} b e_{-1} = e^{i\theta} T u_\perp.
+\]
+Hence $U_\theta^* H_T(0; \rho, \mu) U_\theta = H_T(\theta; \rho, \mu)$ for every $\theta \in [0, 2\pi)$.
+Since $r(T) = 1 < \mu$ by Lemmas~\ref{lem:tree-basic}(c) and~\ref{lem:curve}(b), Lemma~\ref{lem:crho-char}(a) reduces $\omega_\rho(T) \le \mu$ to the single self-adjoint inequality $H_T(0; \rho, \mu) \succeq 0$.
+
+For any finitely supported vector $x = \sum_{k \in \mathbb{Z}} x_k e_k + x_\perp u_\perp \in \mathcal{H}$, expand $\langle H_T(0; \rho, \mu) x, x \rangle$ explicitly using $\|T x\|^2 = \sum_{k \notin \{0, 1\}} |x_k|^2 + a^2 |x_1|^2 + |x_0 + b x_\perp|^2$:
+\begin{align*}
+\langle H_T(0; \rho, \mu) x, x \rangle
+&\;=\; \sum_{k \ge 2} \Bigl((\rho \mu^2 + s - 1)|x_k|^2 - 2 s \mu \RePart(x_k \bar{x}_{k-1})\Bigr) \\
+&\quad + \sum_{k \le -2} \Bigl((\rho \mu^2 + s - 1)|x_k|^2 - 2 s \mu \RePart(x_{k+1} \bar{x}_k)\Bigr) \\
+&\quad + (\rho \mu^2 + (s - 1) a^2)|x_1|^2 - 2 s \mu a \RePart(x_1 \bar{x}_0) \\
+&\quad + (\rho \mu^2 + s - 1)|x_0|^2 + 2(s - 1) b \RePart(x_0 \bar{x}_\perp) - 2 s \mu \RePart(x_0 \bar{x}_{-1}) \\
+&\quad + (\rho \mu^2 + (s - 1) b^2)|x_\perp|^2 - 2 s \mu b \RePart(x_\perp \bar{x}_{-1}) + (\rho \mu^2 + s - 1)|x_{-1}|^2.
+\end{align*}
+Recall from Lemma~\ref{lem:curve}(b) that $r_+ = s\sqrt{a(a + s)/(P Q)} \in (0, 1)$ satisfies the exact tridiagonal balance identity
+\begin{equation}
+\label{eq:tail-balance}
+s \mu \bigl(r_+ + r_+^{-1}\bigr) \;=\; \frac{s^2 a(a + s) + P Q}{\rho P} \;=\; \frac{a(a + s) Q + (s^2 - 1) P}{\rho P} \;=\; \rho \mu^2 + s - 1,
+\end{equation}
+since $P Q - a(a + s) Q = -Q$ and $s^2 a(a + s) - Q - (s^2 - 1) P = s^2(a^2 + s a - 1 - P) = 0$.
+Therefore, the two infinite tails telescope identically into nonnegative sums of squares:
+\begin{align}
+\sum_{k \ge 2}\Bigl(s\mu(r_+ + r_+^{-1})|x_k|^2 - 2 s \mu \RePart(x_k \bar{x}_{k-1})\Bigr)
+&\;=\; -s\mu r_+ |x_1|^2 + \frac{s \mu}{r_+} \sum_{k \ge 2} |x_k - r_+ x_{k-1}|^2, \label{eq:pos-tail}\\
+\sum_{k \le -2}\Bigl(s\mu(r_+ + r_+^{-1})|x_k|^2 - 2 s \mu \RePart(x_{k+1} \bar{x}_k)\Bigr)
+&\;=\; -s\mu r_+ |x_{-1}|^2 + \frac{s \mu}{r_+} \sum_{k \le -2} |x_k - r_+ x_{k+1}|^2. \label{eq:neg-tail}
+\end{align}
+After absorbing the two boundary defects $-s\mu r_+ |x_1|^2$ and $-s\mu r_+ |x_{-1}|^2$ into the four-dimensional core $\lspan\{e_1, e_0, u_\perp, e_{-1}\}$, the two corner diagonal entries simplify to
+\begin{equation}
+\label{eq:d1-dm}
+d_1 \;:=\; \rho\mu^2 + (s - 1) a^2 - s\mu r_+ \;=\; \frac{a s (a s + 1)}{\rho} \;>\; 0,
+\qquad
+d_- \;:=\; \rho\mu^2 + s - 1 - s\mu r_+ \;=\; \frac{Q}{\rho} \;>\; 0.
+\end{equation}
+Indeed, $d_- = s\mu / r_+ = Q/\rho$ by~\eqref{eq:tail-balance}, and $d_1 - d_- = (s - 1)(a^2 - 1) = \frac{a s(a s + 1) - Q}{\rho}$ follows directly from $(s^2 - 1)(a^2 - 1) = a s(a s + 1) - (a^2 + s a + s^2 - 1)$.
+
+Now eliminate $x_1$ and $x_{-1}$ from the core quadratic form $H_{\mathrm{core}}(x_1, x_0, x_\perp, x_{-1})$ by completing the squares on $d_1$ and $d_-$:
+\begin{equation}
+\label{eq:five-squares}
+\begin{aligned}
+H_{\mathrm{core}}(x_1, x_0, x_\perp, x_{-1})
+&\;=\; \frac{1}{d_1}\bigl|d_1 x_1 - s \mu a x_0\bigr|^2
+\;+\; \frac{1}{d_-}\bigl|d_- x_{-1} - s \mu (x_0 + b x_\perp)\bigr|^2 \\
+&\qquad + \frac{Q}{\rho P (a s + 1)}\bigl|b x_0 - (a s + 1) x_\perp\bigr|^2.
+\end{aligned}
+\end{equation}
+Indeed, computing the Schur complement on $(x_0, x_\perp)$ directly from $\rho^2 P \mu^2 = a(a + s) Q$ (verified as the universal polynomial identity \texttt{ht\_five\_squares\_core\_identity} in Lean~4 and in $\mathbb{Q}(a)[D]$ in \texttt{verify\_zero\_float.py}) gives
+\[
+S_{00} = \frac{(a^2 - 1) Q}{\rho(a s + 1) P}, \qquad
+S_{0\perp} = -\frac{b Q}{\rho P}, \qquad
+S_{\perp\perp} = \frac{(a s + 1) Q}{\rho P},
+\]
+whose rank-$1$ factorization is precisely $\frac{Q}{\rho P(a s + 1)}|b x_0 - (a s + 1) x_\perp|^2$.
+Combining~\eqref{eq:pos-tail}, \eqref{eq:neg-tail}, and~\eqref{eq:five-squares} expresses $\langle H_T(0; \rho, \mu) x, x \rangle$ as an exact sum of nonnegative squares for every finitely supported $x$, and by density for all $x \in \mathcal{H}$.
+Hence $H_T(0; \rho, \mu) \succeq 0$, and therefore $\omega_\rho(T(a)) \le \mu$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:attainment}]
+For any $\rho > 1$ and $a = a(\rho - 1)$, Lemma~\ref{lem:tree-basic}(a)--(b), Proposition~\ref{prop:wrho-ST}, and Proposition~\ref{prop:wrho-T} give $\|S(a)\| = 1$, $S(a) T(a) = T(a) S(a)$, and
+\[
+C_{\mathrm{mix}}(\rho) \;\ge\; \frac{\omega_\rho(S(a) T(a))}{\omega_\rho(T(a))} \;\ge\; \frac{(s + a)/\rho}{\mu(a, s)} \;=\; \sqrt{\frac{(a + s) P}{a Q}} \;=\; C_{\mathrm{tree}}(\rho).
+\]
+For $\rho \in (1, 2]$, combining this lower bound with the upper bound $C_{\mathrm{mix}}(\rho) \le C_{\mathrm{tree}}(\rho)$ of Theorem~\ref{thm:main} forces equality throughout (including $\omega_\rho(T(a)) = \mu(a, s)$), proving exact attainment on $\ell^2(\mathbb{Z}) \oplus \mathbb{C}$.
+For $\rho \in (0, 1)$, Holbrook duality~\eqref{eq:holbrook-duality} preserves the ratio $\omega_\rho(ST)/\omega_\rho(T) = \omega_{2-\rho}(ST)/\omega_{2-\rho}(T)$, giving exact attainment via $(S(a(1-\rho)), T(a(1-\rho)))$.
+
+For $\rho > 2$, write $\varepsilon := 1/\rho \to 0^+$ and $s = \rho - 1 = \varepsilon^{-1} - 1$.
+Substituting $a = \varepsilon^{-1}(1 + d_1 \varepsilon + d_2 \varepsilon^2 + d_3 \varepsilon^3 + O(\varepsilon^4))$ into $\varepsilon^4\bigl((a^2 - 1)^2 - s^2(a^2 + 1) - 2 s a\bigr) = 0$ uniquely determines $d_1 = -1$, $d_2 = 5/2$, $d_3 = 5/2$, that is, $a(\rho - 1) = \rho - 1 + \frac{5}{2\rho} + \frac{5}{2\rho^2} + O(\rho^{-3})$.
+Substituting this expansion into $C_{\mathrm{tree}}(\rho)^2 = (a + s) P / (a Q)$ yields
+\[
+C_{\mathrm{tree}}(\rho)^2 \;=\; \frac{4}{3} - \frac{2}{9\rho^2} - \frac{4}{9\rho^3} + O(\rho^{-4}),
+\qquad
+C_{\mathrm{tree}}(\rho) \;=\; \frac{2}{\sqrt{3}} - \frac{\sqrt{3}}{18\rho^2} - \frac{\sqrt{3}}{9\rho^3} + O(\rho^{-4}).
+\]
+Hence $\liminf_{\rho \to \infty} C_{\mathrm{mix}}(\rho) \ge \lim_{\rho \to \infty} C_{\mathrm{tree}}(\rho) = 2/\sqrt{3} > 1$, whereas $\lim_{\rho \to \infty} \omega_\rho(A) = r(A)$ pointwise and $r(ST) \le \|S\|\,r(T)$ for all commuting $S, T \in \BH$.
+This completes the proof of Theorem~\ref{thm:attainment}.
+\end{proof}
+
+\section{Analytic Geometry, the $s^{3/2}$ Cusp at $\rho = 1$, and Strict Contraction on $(0, 1)$ (Theorem~\ref{thm:geometry})}
+\label{sec:geometry}
+
+\begin{proof}[Proof of Theorem~\ref{thm:geometry}]
+Define the two-variable rational function $F(a, s) := \frac{(a + s)(a^2 + s a - 1)}{a\,(a^2 + s a + s^2 - 1)}$ for $a > 1, s > 0$.
+Direct partial differentiation gives
+\begin{align}
+\frac{\partial F}{\partial a}(a, s) &\;=\; \frac{s\bigl(s^2(a^2 + 1) + 2 s a - (a^2 - 1)^2\bigr)}{a^2\,Q^2}, \label{eq:dF-da}\\
+\frac{\partial F}{\partial s}(a, s) &\;=\; \frac{(a^2 - 1)(a^2 - s^2 - 1)}{a\,Q^2}. \label{eq:dF-ds}
+\end{align}
+Along the smooth curve $a = a(s)$ defined by~\eqref{eq:quartic}, equation~\eqref{eq:dF-da} vanishes identically (confirming that~\eqref{eq:quartic} is precisely the stationarity condition maximizing $F(a, s)$ over $a > 1$).
+By the envelope theorem (chain rule),
+\[
+\frac{d}{ds}\Bigl(C_{\mathrm{tree}}(1 + s)^2\Bigr) \;=\; \frac{\partial F}{\partial s}\bigl(a(s), s\bigr) \;=\; \frac{(a^2 - 1)(a^2 - s^2 - 1)}{a\,Q^2}.
+\]
+Using the universal polynomial identity $(a^2 - 1)(a^2 - s^2 - 1) - 2 s (a + s) = (a^2 - 1)^2 - s^2(a^2 + 1) - 2 s a$ (\texttt{envelope\_derivative\_identity} in Lean~4), the numerator simplifies on~\eqref{eq:quartic} to $2 s (a + s) > 0$, proving~\eqref{eq:envelope-deriv} and part~(a).
+
+For part~(b), set $u := s^{1/2} > 0$, so $s = u^2$.
+Write $a = 1 + y$ with $y > 0$; then~\eqref{eq:quartic} becomes
+\[
+y^2 (2 + y)^2 \;=\; 2 u^2 (1 + y) + u^4 \bigl(2 + 2 y + y^2\bigr).
+\]
+Dividing by $u^2$ and putting $y = u w$ gives $w^2(2 + u w)^2 = 2(1 + u w) + u^2(2 + 2 u w + u^2 w^2)$.
+At $u = 0$ this reduces to $4 w^2 = 2$, whose unique positive root $w(0) = \sqrt{2}/2$ is simple.
+By the analytic implicit function theorem, $w(u)$ is real-analytic in a neighborhood of $u = 0$.
+Matching powers of $u$ sequentially yields
+\[
+a(u^2) \;=\; 1 + \frac{\sqrt{2}}{2}\,u + \frac{7\sqrt{2}}{32}\,u^3 + \frac{1}{32}\,u^4 - \frac{57\sqrt{2}}{1024}\,u^5 + O(u^6),
+\]
+and substituting into $F(a(u^2), u^2)$ and taking the square root gives
+\[
+C_{\mathrm{tree}}(1 + u^2)^2 \;=\; 1 + u^2 - \sqrt{2}\,u^3 + \frac{5}{4}\,u^4 - \frac{17\sqrt{2}}{16}\,u^5 + \frac{67}{32}\,u^6 + O(u^7),
+\]
+\[
+C_{\mathrm{mix}}(1 \pm u^2) \;=\; 1 + \frac{1}{2}\,u^2 - \frac{\sqrt{2}}{2}\,u^3 + \frac{1}{2}\,u^4 - \frac{9\sqrt{2}}{32}\,u^5 + \frac{35}{64}\,u^6 + O(u^7),
+\]
+which is~\eqref{eq:puiseux-a}--\eqref{eq:puiseux-C}.
+Since $u = |\rho - 1|^{1/2}$, the one-sided derivatives at $\rho = 1$ are $\pm 1/2$ and $C_{\mathrm{mix}}''(1 \pm s) = -\frac{3}{4\sqrt{2}} s^{-1/2} + 1 + O(s^{1/2}) \to -\infty$ as $s \to 0^+$.
+
+For part~(c), let $\rho \in (0, 1)$ and $s := 1 - \rho \in (0, 1)$.
+First, let $S, T \in \BH$ commute with $\omega_\rho(S) \le 1$ and $\omega_\rho(T) \le 1$.
+By Lemma~\ref{lem:crho-char}(b), $\|S\| \le \rho\,\omega_\rho(S) \le \rho$.
+Applying Theorem~\ref{thm:main} therefore gives
+\[
+\omega_\rho(ST) \;\le\; C_{\mathrm{mix}}(\rho)\,\|S\|\,\omega_\rho(T) \;\le\; \rho\,C_{\mathrm{mix}}(2 - \rho).
+\]
+To prove $\rho\,C_{\mathrm{mix}}(2 - \rho) < 1$ for every $\rho \in (0, 1)$, it suffices to show
+\[
+1 - (1 - s)^2 C_{\mathrm{tree}}(1 + s)^2 \;>\; 0 \qquad \text{for all } a \in (1, 2].
+\]
+Expressing $1 - (1 - s)^2 (a + s) P / (a Q)$ in $\mathbb{Q}(a)[D]$ yields a primitive rational function $(U_{\mathrm{kpk}}(a) + V_{\mathrm{kpk}}(a) D(a))/\operatorname{Den}_{\mathrm{kpk}}(a)$ of degrees $(8, 10, 7)$, for which $\operatorname{Den}_{\mathrm{kpk}}$, $U_{\mathrm{kpk}}$, and $U_{\mathrm{kpk}}^2 - V_{\mathrm{kpk}}^2 (a^6 - a^4 + 1)$ all admit strictly positive single-interval $[1, 2]$ pure-integer Bernstein certificates (verified in \texttt{verify\_\allowbreak zero\_\allowbreak float.py} and formally proved in Lean~4 as \texttt{cert\_\allowbreak kpk\_\allowbreak gap\_\allowbreak den\_\allowbreak pos}, \texttt{cert\_\allowbreak kpk\_\allowbreak gap\_\allowbreak U\_\allowbreak pos}, and \texttt{cert\_\allowbreak kpk\_\allowbreak gap\_\allowbreak N\_\allowbreak pos}).
+Hence $\rho\,C_{\mathrm{mix}}(2 - \rho) < 1$ for every $\rho \in (0, 1)$, and multiplying~\eqref{eq:puiseux-C} by $(1 - s)$ yields $1 - (1 - s) C_{\mathrm{mix}}(1 + s) = \frac{1}{2} s + \frac{1}{\sqrt{2}} s^{3/2} + O(s^2)$.
+
+For the lower bound $\rho \le C_{\mathrm{pure}}(\rho)$, let $J_2(\alpha) := \begin{psmallmatrix}0 & \alpha\\ 0 & 0\end{psmallmatrix}$ for $\alpha > 0$.
+For any $\theta \in [0, 2\pi)$ and $\gamma > 0$,
+\[
+H_{J_2(1)}(\theta; \rho, \gamma) \;=\; \begin{pmatrix} \rho \gamma^2 & -(\rho - 1)\gamma e^{i\theta} \\ -(\rho - 1)\gamma e^{-i\theta} & \rho \gamma^2 + (\rho - 2) \end{pmatrix}.
+\]
+Its determinant is $\rho \gamma^2 (\rho \gamma^2 + \rho - 2) - (\rho - 1)^2 \gamma^2 = \gamma^2(\rho^2 \gamma^2 - 1)$, which is nonnegative if and only if $\gamma \ge 1/\rho$, and at $\gamma = 1/\rho$ the $(1, 1)$ entry is $\frac{1}{\rho} + \rho - 2 = \frac{(\rho - 1)^2}{\rho} \ge 0$.
+Since $r(J_2(1)) = 0$, Lemma~\ref{lem:crho-char}(a) gives $\omega_\rho(J_2(1)) = 1/\rho$ for every $\rho > 0$.
+Consequently, $S := J_2(\rho) \otimes I_2$ and $T := I_2 \otimes J_2(\rho)$ in $M_4(\mathbb{C})$ commute, satisfy $\omega_\rho(S) = \omega_\rho(T) = 1$, and have product $ST = J_2(\rho) \otimes J_2(\rho)$, which is unitarily equivalent to $J_2(\rho^2) \oplus 0_2$ and therefore satisfies $\omega_\rho(ST) = \rho^2 / \rho = \rho$.
+This proves~\eqref{eq:Cpure-bound}.
+\end{proof}
+
+\section{Explicit Finite-Dimensional Cycles and Exponential Convergence on $(0, 2]$ (Theorem~\ref{thm:cycles})}
+\label{sec:cycles}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cycles}]
+By Holbrook duality~\eqref{eq:Cmix-sym}, it suffices to treat $\rho \in (1, 2]$, so $\tilde{\rho} = \rho = 1 + s$, $s \in (0, 1]$, and $a = a(s) \in (1, 2]$.
+Let $L \ge 3$ and $S_L := S_L(a)$, $T_L := T_L(a)$ be the $(L+1) \times (L+1)$ nonnegative matrices defined in~\eqref{eq:ST-cycle}.
+Exactly as in Lemma~\ref{lem:tree-basic}, $S_L S_L^* = P_{\lspan\{e_0, \dots, e_{L-1}\}}$ (so $\|S_L\| = 1$), $S_L T_L = T_L S_L$, and $S_L T_L = I_{L-1} \oplus M$ with $M = \begin{psmallmatrix}1 & b\\ 0 & 0\end{psmallmatrix}$.
+By Proposition~\ref{prop:wrho-ST}, $\omega_\rho(S_L T_L) = \gamma_{ST} = (s + a)/\rho$.
+
+It remains to bound $\omega_\rho(T_L)$ from above by $\tau_L \mu$, where $\mu = \mu(a, s)$ and $\tau_L := 1 + \frac{s\delta_L}{\rho\mu}$.
+Because every entry of $T_L$ is nonnegative and $\rho \in (1, 2]$ implies $s - 1 = \rho - 2 \le 0$, for every vector $x = (x_0, \dots, x_{L-1}, x_\perp)^\top \in \mathbb{C}^{L+1}$ with entrywise modulus $|x| := (|x_0|, \dots, |x_{L-1}|, |x_\perp|)^\top$ and every $\theta \in [0, 2\pi)$ we have $\RePart(e^{i\theta}\langle T_L x, x \rangle) \le \langle T_L |x|, |x| \rangle$ and $\|T_L x\|^2 \le \|T_L |x|\|^2$, whence
+\begin{equation}
+\label{eq:nonneg-comp}
+\langle H_{T_L}(\theta; \rho, \mu) x, x \rangle
+\;\ge\; \langle H_{T_L}(0; \rho, \mu) |x|, |x| \rangle.
+\end{equation}
+We now compare $H_{T_L}(0; \rho, \mu)$ on the four core coordinates $\{e_1, e_0, u_\perp, e_{L-1}\}$ with the positive semidefinite core form $H_{\mathrm{core}} \succeq 0$ of~\eqref{eq:five-squares}.
+
+\emph{Case $L = 3$.}
+There are no outer vertices, and $e_1, e_2$ ($e_2 = e_{L-1}$) are coupled directly by the off-diagonal term $-2 s \mu \RePart(x_1 \bar{x}_2)$.
+Since $H_{\mathrm{core}}$ has already subtracted $s \mu r_+ (|x_1|^2 + |x_2|^2)$ from the $(e_1, e_1)$ and $(e_2, e_2)$ entries, we obtain
+\[
+\langle H_{T_3}(0; \rho, \mu) y, y \rangle
+\;=\; H_{\mathrm{core}}(y_1, y_0, y_\perp, y_2) + s\mu r_+(y_1^2 + y_2^2) - 2 s \mu y_1 y_2
+\;\ge\; -s\mu(1 - r_+)(y_1^2 + y_2^2)
+\]
+for all $y \in \mathbb{R}^4$.
+Since $\delta_3 = (1 - r_+^2)/(1 + r_+) = 1 - r_+$, this gives $H_{T_3}(0; \rho, \mu) \succeq -s\mu \delta_3 I$.
+
+\emph{Case $L \ge 4$.}
+Set $m := L - 3 \ge 1$ and let $y_{\mathrm{out}} := (y_2, \dots, y_{L-2})^\top \in \mathbb{R}^m$ denote the outer coordinates.
+By~\eqref{eq:tail-balance}, the $m \times m$ outer principal submatrix of $H_{T_L}(0; \rho, \mu)$ is $s\mu\,J_m$, where $J_m := \operatorname{tridiag}(-1, r_+ + r_+^{-1}, -1) \succ 0$, coupled to $(y_1, y_{L-1})$ by $-s\mu(y_1 y_2 + y_{L-2} y_{L-1})$.
+Minimizing over $y_{\mathrm{out}} \in \mathbb{R}^m$ via the Schur complement subtracts from the $(y_1, y_{L-1})$ block the $2 \times 2$ matrix
+\[
+s\mu \begin{pmatrix} (J_m^{-1})_{1,1} & (J_m^{-1})_{1,m} \\ (J_m^{-1})_{m,1} & (J_m^{-1})_{m,m} \end{pmatrix}
+\;=\; s\mu \begin{pmatrix} U_{m-1}/U_m & 1/U_m \\ 1/U_m & U_{m-1}/U_m \end{pmatrix},
+\]
+where $U_k := \frac{r_+^{-(k+1)} - r_+^{k+1}}{r_+^{-1} - r_+} > 0$ ($k \ge 0$, $U_{-1} := 0$) denotes the $k$-th Chebyshev polynomial of the second kind evaluated at $\frac{1}{2}(r_+ + r_+^{-1})$.
+(Indeed, the vectors $v^{(1)}_j = U_{m-j}/U_m$ and $v^{(m)}_j = U_{j-1}/U_m$ satisfy $J_m v^{(1)} = e_1$ and $J_m v^{(m)} = e_m$ by the three-term recurrence $(r_+ + r_+^{-1}) U_k = U_{k+1} + U_{k-1}$.)
+Comparing with $H_{\mathrm{core}} \succeq 0$ (which already subtracts $s\mu r_+ I_2$ on $\{e_1, e_{L-1}\}$), the excess symmetric $2 \times 2$ subtraction matrix has largest eigenvalue
+\[
+s\mu\left(\frac{U_{m-1} + 1}{U_m} - r_+\right)
+\;=\; s\mu\,\frac{(1 - r_+^2)\,r_+^{m}}{1 + r_+^{m+1}}
+\;=\; s\mu\,\delta_L,
+\]
+where the Chebyshev simplification with $N = m + 1 = L - 2$ follows immediately from the exact cleared-denominator polynomial identity (\texttt{chebyshev\_cycle\_excess\_identity} in Lean~4)
+\[
+\bigl((r^2 - R^2) + R(1 - r^2)\bigr)(1 + R) - r^2(1 - R^2)(1 + R) \;=\; (1 - r^2) R (1 - R^2)
+\]
+at $r = r_+$ and $R = r_+^N$.
+Hence, for every $L \ge 3$ and every $x \in \mathbb{C}^{L+1}$,~\eqref{eq:nonneg-comp} yields
+\begin{equation}
+\label{eq:HTL-defect}
+H_{T_L}(\theta; \rho, \mu) \;\succeq\; -s \mu \delta_L\,I \qquad (\forall\,\theta \in [0, 2\pi)).
+\end{equation}
+
+Finally, for any $\tau > 1$ and $\rho = 1 + s \in (1, 2]$, the exact scaling identity (\texttt{finite\_\allowbreak cycle\_\allowbreak scaling\_\allowbreak identity} in Lean~4)
+\[
+H_{T_L}(\theta; \rho, \tau\mu)
+\;=\; \tau\,H_{T_L}(\theta; \rho, \mu) + \rho \mu^2 \tau(\tau - 1)\,I + (1 - s)(\tau - 1)\,T_L^* T_L
+\]
+together with $1 - s \ge 0$ and~\eqref{eq:HTL-defect} yields
+\[
+H_{T_L}(\theta; \rho, \tau\mu)
+\;\succeq\; \tau\bigl(\rho \mu^2(\tau - 1) - s \mu \delta_L\bigr)\,I.
+\]
+Choosing $\tau = \tau_L := 1 + \frac{s \delta_L}{\rho\mu} > 1$ makes the right-hand side vanish identically, so $H_{T_L}(\theta; \rho, \tau_L \mu) \succeq 0$ for all $\theta \in [0, 2\pi)$.
+By Lemma~\ref{lem:crho-char}(a) (since $\rho \in (1, 2]$), $\omega_\rho(T_L) \le \tau_L \mu$, and therefore
+\[
+C_{\mathrm{mix}}(\rho; L + 1) \;\ge\; \frac{\omega_\rho(S_L T_L)}{\omega_\rho(T_L)}
+\;\ge\; \frac{(s + a)/\rho}{\tau_L \mu}
+\;=\; \frac{C_{\mathrm{mix}}(\rho)}{1 + \dfrac{s \delta_L}{\rho \mu}},
+\]
+proving~\eqref{eq:cycle-rate}.
+\end{proof}
+
+\section{Machine-Checked Verification Scope and Open Problems for $\rho > 2$}
+\label{sec:verification}
+
+\subsection{Three-Layer Verification Architecture and Honest Formalization Scope}
+
+Every finite algebraic and positivity claim in this paper is backed by an open-source MIT-licensed verification repository at
+\begin{center}
+\texttt{https://github.com/lluiseriksson/holbrook-crho-commuting-operator-radii}
+\end{center}
+organized into three independent verification layers:
+\begin{enumerate}
+\item \textbf{Zero-float exact symbolic verifier} (\texttt{python/verify\_zero\_float.py}): pure Python standard-library arithmetic over $\mathbb{Q}(a)[D]$ (self-audited AST with $0$ float literals, $0$ \texttt{float()} calls, and $0$ floating-point module imports).
+It verifies~\eqref{eq:quartic}, \eqref{eq:1-rp2}--\eqref{eq:kappa-fac}, all four determinant vanishings~\eqref{eq:four-dets}, exact specialization at $a = 2$ ($\rho = 2$), single-interval $[1, 2]$ pure-integer Bernstein positivity of all $12$ witnesses ($36$ integer polynomials, $0$ negative coefficients), the five-square Schur complement~\eqref{eq:five-squares}, the $H_M$ identities~\eqref{eq:HM-identities}, and the $80$-bit certified rational brackets of Table~\ref{tab:values}, emitting deterministic \texttt{artifacts/certificates.json}.
+\item \textbf{Independent complex-matrix test suite} (\texttt{tests/test\_crho\_commuting.py}): $33$ \texttt{pytest} (\texttt{-W error}) tests independently verifying PSDness of all seven dual matrices across $\rho \in [1.05, 2.0]$, the exact Hilbert-space identity~\eqref{eq:master-sos} on random commuting complex matrix pairs to $< 10^{-10}$, exponential convergence of $(S_L(a), T_L(a))$ across $\rho \in [0.25, 2.0]$, the $\rho > 2$ lower bound up to $\rho = 25$, circular unitary symmetry, strict contraction~\eqref{eq:Cpure-bound}, and two negative controls (non-commuting violation of $C_{\mathrm{mix}}(\rho)$ and the $\rho > 2$ indefiniteness of $Y_{s0}$ and $S_+$).
+\item \textbf{Pure-Init Lean~4.36.0 formalization} (\texttt{lean/HolbrookCrho/}): zero external dependencies (no Mathlib), zero \texttt{sorry}, zero compiler warnings under \texttt{-DwarningAsError=true}, and only standard Lean core axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}, audited via \texttt{AuditAxioms.lean}; no \texttt{native\_decide}).
+It formally proves $59$ exported theorems across three modules:
+\begin{itemize}
+\item \texttt{UniversalIdentities.lean} ($11$ universally quantified integer polynomial identities covering the quartic discriminant, $\rho \leftrightarrow 2 - \rho$ duality, $H_M$ diagonal and determinant, the five-square $H_{\mathrm{core}}$ Schur complement, the envelope and $s'(a)$ derivatives, Chebyshev cycle excess, finite-cycle scaling, $\kappa$, and $1 - r_-$);
+\item \texttt{BernsteinCore.lean} ($2$ master theorems, including \texttt{pos\_on\_1\_2\_of\_bernstein});
+\item \texttt{BernsteinCerts.lean} ($46$ exact norm-identity and positivity theorems across all $12$ witnesses on $(1, 2]$).
+\end{itemize}
+\end{enumerate}
+
+\noindent\textbf{Precise scope boundary.}
+The operator-theoretic reductions (Sz.-Nagy--Foia\c{s} characterization in Lemma~\ref{lem:crho-char}, Parseval's identity on $\mathcal{H}$ in Lemma~\ref{lem:parseval}, Frobenius assembly~\eqref{eq:master-sos}, and Hilbert-space density in Proposition~\ref{prop:wrho-T}) are proved completely by hand in Sections~\ref{sec:prelim}--\ref{sec:cycles}; the Lean~4 artifact formally verifies the underlying universal algebraic identities and all $12$ homogenized Bernstein positivity certificates on $(1, 2]$, while the zero-float Python verifier additionally checks the exact $\mathbb{Q}(a)[D]$ rational-function matrix assemblies and determinant vanishings.
+
+\subsection{Open Problems}
+
+The canonical factorization of $\operatorname{minor}_{22}(D_{\mathrm{sc}} Y_{s0} D_{\mathrm{sc}})$ and $\operatorname{minor}_{22}(D_{\mathrm{sc}} S_+ D_{\mathrm{sc}})$ by $(2 - \rho) = (1 - s)$ in Proposition~\ref{prop:dual-cert}(d) reveals a genuine geometric transition at $\rho = 2$: our $3$-block Parseval certificate is rank-$2$ PSD for $\rho \in (1, 2)$, collapses to rank-$1$ PSD at $\rho = 2$, and turns strictly indefinite for every $\rho > 2$.
+Exploratory higher-order Parseval semidefinite relaxations indicate that the upper bound continues to match $C_{\mathrm{tree}}(\rho)$ numerically up to $\rho \approx 3.35$, whereas past $\rho \approx 3.36$ both Parseval and monomial $\Crho$-Toeplitz relaxations remain strictly above $C_{\mathrm{tree}}(\rho)$ (for example, by approximately $1.8 \times 10^{-4}$ at $\rho = 4$).
+
+\begin{problem}[Exact Determination of $C_{\mathrm{mix}}(\rho)$ for $\rho > 2$]
+Does equality $C_{\mathrm{mix}}(\rho) = C_{\mathrm{tree}}(\rho)$ persist on an interval $(2, \rho_*]$ beyond $\rho = 2$ (and if so, what is the exact critical threshold $\rho_*$)?
+More fundamentally, is $\sup_{\rho > 0} C_{\mathrm{mix}}(\rho) = 2/\sqrt{3}$, or does $C_{\mathrm{mix}}(\rho)$ strictly exceed $2/\sqrt{3}$ for sufficiently large $\rho$?
+\end{problem}
+
+\begin{problem}[Exact Pure Commuting Constant on $(0, 1)$]
+Theorem~\ref{thm:geometry}(c) narrows $C_{\mathrm{pure}}(\rho)$ to the window $\rho \le C_{\mathrm{pure}}(\rho) \le \rho\,C_{\mathrm{mix}}(2 - \rho) < 1$ for every $\rho \in (0, 1)$.
+What is the exact value of $C_{\mathrm{pure}}(\rho)$ for $\rho \in (0, 1)$?
+In particular, does $C_{\mathrm{pure}}(\rho) = \rho$ hold on $(0, 1)$, or is $C_{\mathrm{pure}}(\rho) > \rho$ for some $\rho \in (0, 1)$?
+\end{problem}
+
+\begin{problem}[Non-Attainment in Finite Dimension]
+Theorem~\ref{thm:cycles} shows that $C_{\mathrm{mix}}(\rho; d)$ converges exponentially to $C_{\mathrm{mix}}(\rho)$ as $d \to \infty$ for every $\rho \in (0, 2]$.
+Is the inequality $C_{\mathrm{mix}}(\rho; d) < C_{\mathrm{mix}}(\rho)$ strict for every finite dimension $d \ge 1$ and every $\rho \in (0, 2] \setminus \{1\}$?
+\end{problem}
+
+\begin{thebibliography}{12}
+
+\bibitem{DavidsonHolbrook1988}
+K.~R. Davidson and J.~A.~R. Holbrook,
+\emph{Numerical radii of zero-one matrices},
+Michigan Math. J. \textbf{35} (1988), no.~2, 261--267.
+
+\bibitem{Eriksson2026Cmix2}
+L.~Eriksson,
+\emph{The exact commuting numerical radius constant is $\sqrt{5}/2$},
+AIRR.SCIENCE Preprint \texttt{ARR-2026-6F63CWDNF79C28Y5}, December 2026.
+
+\bibitem{GauWu2021}
+H.-L. Gau and P.~Y. Wu,
+\emph{Numerical Ranges of Hilbert Space Operators},
+Encyclopedia of Mathematics and its Applications, vol.~179,
+Cambridge University Press, Cambridge, 2021.
+
+\bibitem{Holbrook1968}
+J.~A.~R. Holbrook,
+\emph{On the power-bounded operators of Sz.-Nagy and Foia\c{s}},
+Acta Sci. Math. (Szeged) \textbf{29} (1968), 299--310.
+
+\bibitem{Holbrook1969}
+J.~A.~R. Holbrook,
+\emph{Multiplicative properties of the numerical radius in operator theory},
+J. Reine Angew. Math. \textbf{237} (1969), 166--174.
+
+\bibitem{HolbrookSchoch2010}
+J.~Holbrook and J.-P. Schoch,
+\emph{Theory vs.\ experiment: multiplicative inequalities for the numerical radius of commuting matrices},
+Operator Theory: Advances and Applications, vol.~202, Birkh\"auser, Basel, 2010, pp.~273--284.
+
+\bibitem{KumarPoumaiKaushik2025}
+A.~Kumar, K.~T. Poumai, and S.~K. Kaushik,
+\emph{Operator radii of commuting products},
+Oper. Matrices \textbf{19} (2025), no.~1, 85--100.
+
+\bibitem{LiPoon2019}
+C.-K. Li and Y.-T. Poon,
+\emph{Submultiplicativity of the numerical radius of commuting matrices of order two},
+J. Math. Anal. Appl. \textbf{475} (2019), no.~1, 730--735.
+
+\bibitem{Muller1988}
+V.~M\"uller,
+\emph{The numerical radius of a commuting product},
+Michigan Math. J. \textbf{35} (1988), no.~2, 255--260.
+
+\bibitem{OkuboAndo1976}
+K.~Okubo and T.~Ando,
+\emph{Operator radii of commuting products},
+Proc. Amer. Math. Soc. \textbf{56} (1976), 203--210.
+
+\bibitem{SzNagyFoias1966}
+B.~Sz.-Nagy and C.~Foia\c{s},
+\emph{On certain classes of power-bounded operators in Hilbert space},
+Acta Sci. Math. (Szeged) \textbf{27} (1966), 17--25.
+
+\bibitem{SzNagyFoias2010}
+B.~Sz.-Nagy, C.~Foia\c{s}, H.~Bercovici, and L.~K\'erchy,
+\emph{Harmonic Analysis of Operators on Hilbert Space},
+2nd ed., Universitext, Springer, New York, 2010.
+
+\end{thebibliography}
+
+\end{document}
