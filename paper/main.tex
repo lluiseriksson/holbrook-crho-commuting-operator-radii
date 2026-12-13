@@ -345,7 +345,7 @@ For every $a \ge 1$, let $D(a) := \sqrt{a^6 - a^4 + 1} \ge 1$ and $s(a) := \frac
 Moreover, $a \mapsto s(a)$ is a strictly increasing $C^\infty$ bijection from $[1, \infty)$ onto $[0, \infty)$ satisfying $s(1) = 0$, $s(2) = 1$, and
 \begin{equation}
 \label{eq:sprime}
-s'(a) \;=\; \frac{(a^2 - 1)\bigl(a^3 + 3 a + s(a)\bigr)}{(a^2 + 1)^2\,D(a)} \;>\; 0 \qquad (a > 1).
+s'(a) \;=\; \frac{(a^2 - 1)\bigl(a^3 + 3 a + s(a)\bigr)}{(a^2 + 1)\,D(a)} \;>\; 0 \qquad (a > 1).
 \end{equation}
 \item[(b)] For every $a > 1$ and $s = s(a) > 0$, set $\rho := 1 + s$, $P := a^2 + s a - 1$, $Q := a^2 + s a + s^2 - 1$,
 \[
@@ -623,7 +623,7 @@ For every witness in~\eqref{eq:eleven-witnesses}, $\operatorname{Den}(a)$ has a 
 
 Finally, since $Y_M, Y_{s,-1}, Y_{s,-2}$ are rank-$1$ outer products with positive scalars $1, 1/d_b, c_c$, they are PSD.
 For the $2 \times 2$ symmetric blocks $S_-|_{\{0,2\}}$ and $S_{-1}|_{\{0,2\}}$, positive $(0,0)$-entry and vanishing determinant imply rank-$1$ PSD.
-For the $3 \times 3$ symmetric matrices $D_{\mathrm{sc}} Y_{s0} D_{\mathrm{sc}}$ and $D_{\mathrm{sc}} S_+ D_{\mathrm{sc}}$, positive $(0,0)$-entry, strictly positive leading $2 \times 2$ minor on $a \in (1, 2)$, and vanishing $3 \times 3$ determinant imply rank-$2$ PSD for every $a \in (1, 2)$ (by Sylvester's criterion on the upper-left $2 \times 2$ block plus zero determinant), and by continuity (or direct evaluation at $a = 2, D = 7$) rank-$1$ PSD at $a = 2$.
+For the $3 \times 3$ symmetric matrices $D_{\mathrm{sc}} Y_{s0} D_{\mathrm{sc}}$ and $D_{\mathrm{sc}} S_+ D_{\mathrm{sc}}$, positive $(0,0)$-entry, strictly positive leading $2 \times 2$ minor on $a \in (1, 2)$, and vanishing $3 \times 3$ determinant imply rank-$2$ PSD for every $a \in (1, 2)$ (by Sylvester's criterion on the upper-left $2 \times 2$ block plus zero determinant), and PSD at $a = 2$ by continuity, with rank-$1$ collapse verified by direct evaluation at $a = 2, D = 7$.
 Congruence by the invertible diagonal matrix $D_{\mathrm{sc}}^{-1}$ preserves positive semidefiniteness and rank, completing the proof.
 \end{proof}
 
@@ -939,7 +939,7 @@ Since $\delta_3 = (1 - r_+^2)/(1 + r_+) = 1 - r_+$, this gives $H_{T_3}(0; \rho,
 
 \emph{Case $L \ge 4$.}
 Set $m := L - 3 \ge 1$ and let $y_{\mathrm{out}} := (y_2, \dots, y_{L-2})^\top \in \mathbb{R}^m$ denote the outer coordinates.
-By~\eqref{eq:tail-balance}, the $m \times m$ outer principal submatrix of $H_{T_L}(0; \rho, \mu)$ is $s\mu\,J_m$, where $J_m := \operatorname{tridiag}(-1, r_+ + r_+^{-1}, -1) \succ 0$, coupled to $(y_1, y_{L-1})$ by $-s\mu(y_1 y_2 + y_{L-2} y_{L-1})$.
+By~\eqref{eq:tail-balance}, the $m \times m$ outer principal submatrix of $H_{T_L}(0; \rho, \mu)$ is $s\mu\,J_m$, where $J_m := \operatorname{tridiag}(-1, r_+ + r_+^{-1}, -1) \succ 0$, coupled to $(y_1, y_{L-1})$ by the quadratic cross term $-2 s \mu(y_1 y_2 + y_{L-2} y_{L-1})$ (off-diagonal matrix entry $-s\mu$).
 Minimizing over $y_{\mathrm{out}} \in \mathbb{R}^m$ via the Schur complement subtracts from the $(y_1, y_{L-1})$ block the $2 \times 2$ matrix
 \[
 s\mu \begin{pmatrix} (J_m^{-1})_{1,1} & (J_m^{-1})_{1,m} \\ (J_m^{-1})_{m,1} & (J_m^{-1})_{m,m} \end{pmatrix}
@@ -1067,7 +1067,7 @@ Operator Theory: Advances and Applications, vol.~202, Birkh\"auser, Basel, 2010,
 \bibitem{KumarPoumaiKaushik2025}
 A.~Kumar, K.~T. Poumai, and S.~K. Kaushik,
 \emph{Operator radii of commuting products},
-Oper. Matrices \textbf{19} (2025), no.~1, 85--100.
+Oper. Matrices \textbf{19} (2025), no.~1, 85--100, \texttt{doi:10.7153/oam-2025-19-06}.
 
 \bibitem{LiPoon2019}
 C.-K. Li and Y.-T. Poon,
