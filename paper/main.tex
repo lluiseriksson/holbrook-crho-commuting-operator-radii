@@ -47,7 +47,7 @@ This extends the numerical-radius endpoint $C_{\mathrm{mix}}(2) = \sqrt{5}/2$ ($
 
 The upper bound is proved via a continuous universal rank-$1$ Parseval--contraction sum-of-squares identity over the quadratic function field $\mathbb{Q}(a)[\sqrt{a^6 - a^4 + 1}]$, in which all four dual determinants vanish identically, the two $2 \times 2$ principal minors factor canonically by $(2 - \rho) = (1 - s)$ (explaining the rank-$1$ rigidity boundary at $\rho = 2$), and all positivity witnesses are certified without subdivision by pure-integer Bernstein expansions on $[1, 2]$.
 Exact attainment on $\ell^2(\mathbb{Z}) \oplus \mathbb{C}$ is established for all $\rho \in (0, 2]$ via an explicit nonnegative partial-isometry and weighted tree-shift pair $(S(a), T(a))$ whose $\omega_\rho$-bound follows from circular unitary symmetry and an exact five-square sum-of-squares identity.
-The same construction yields three further consequences: (i) $C_{\mathrm{mix}}(\rho)$ is strictly increasing in $|\rho - 1|$ on $(0, 2]$ with a non-analytic V-shaped cusp $C_{\mathrm{mix}}(1 \pm s) = 1 + \frac{1}{2} s - \frac{1}{\sqrt{2}} s^{3/2} + \frac{1}{2} s^2 - \frac{9\sqrt{2}}{32} s^{5/2} + O(s^3)$ at $\rho = 1$; (ii) the pure commuting constant $C_{\mathrm{pure}}(\rho)$ on $(0, 1)$ satisfies the strict contraction bound $\rho \le C_{\mathrm{pure}}(\rho) \le \rho\,C_{\mathrm{mix}}(2 - \rho) < 1$ for every $\rho \in (0, 1)$; (iii) explicit $(L+1) \times (L+1)$ finite-cycle pairs converge exponentially to $C_{\mathrm{mix}}(\rho)$ on $(0, 2]$, while for $\rho > 2$ the infinite tree gives the unconditional lower bound $C_{\mathrm{mix}}(\rho) \ge C_{\mathrm{tree}}(\rho) = \frac{2}{\sqrt{3}} - \frac{\sqrt{3}}{18\rho^2} + O(\rho^{-3}) \nearrow \frac{2}{\sqrt{3}} > 1$, proving that $\lim_{\rho \to \infty}$ and $\sup_{ST = TS}$ do not commute even though $\omega_\rho \to r$ pointwise.
+The same construction yields three further consequences: (i) $C_{\mathrm{mix}}(\rho)$ is strictly increasing in $|\rho - 1|$ on $(0, 2]$ with a non-analytic V-shaped cusp $C_{\mathrm{mix}}(1 \pm s) = 1 + \frac{1}{2} s - \frac{1}{\sqrt{2}} s^{3/2} + \frac{1}{2} s^2 - \frac{9\sqrt{2}}{32} s^{5/2} + O(s^3)$ at $\rho = 1$; (ii) the pure commuting constant $C_{\mathrm{pure}}(\rho)$ on $(0, 1)$ satisfies $\rho \le C_{\mathrm{pure}}(\rho) \le \rho\,C_{\mathrm{mix}}(2 - \rho) < \rho(2 - \rho) = 1 - (1 - \rho)^2 < 1$, strictly sharpening the non-commuting baseline across all of $(0, 1)$; (iii) explicit $(L+1) \times (L+1)$ finite-cycle pairs converge exponentially to $C_{\mathrm{mix}}(\rho)$ on $(0, 2]$, while for $\rho > 2$ the infinite tree gives the unconditional lower bound $C_{\mathrm{mix}}(\rho) \ge C_{\mathrm{tree}}(\rho) = \frac{2}{\sqrt{3}} - \frac{\sqrt{3}}{18\rho^2} + O(\rho^{-3}) \nearrow \frac{2}{\sqrt{3}} > 1$, proving that $\lim_{\rho \to \infty}$ and $\sup_{ST = TS}$ do not commute even though $\omega_\rho \to r$ pointwise.
 All finite algebraic identities and Bernstein certificates are verified by a zero-float Python verifier ($\mathrm{AST} = (0, 0, 0)$), a $33$-test complex-matrix pytest suite, and a dependency-free Pure-Init Lean~4.36.0 formalization ($59$ theorems, zero \texttt{sorry}, standard axioms only).
 \end{abstract}
 
@@ -100,7 +100,8 @@ The state of knowledge prior to the present work may be summarized as follows:
 \begin{itemize}
 \item At $\rho = 1$, submultiplicativity of the operator norm gives $C_{\mathrm{mix}}(1) = C_{\mathrm{pure}}(1) = 1$ trivially.
 \item For $\rho \in (0, 2]$, Okubo and Ando~\cite{OkuboAndo1976} used unitary dilations to prove the uniform upper bound $C_{\mathrm{mix}}(\rho) \le \frac{1}{2}\sqrt{2 + 2\sqrt{3}} \approx 1.16877089$ (and in particular $C_{\mathrm{mix}}(2) \le 1.16877089$).
-Meanwhile, Holbrook's product inequality $\omega_{\rho_1 \rho_2}(ST) \le \omega_{\rho_1}(S)\omega_{\rho_2}(T)$~\cite{Holbrook1969} implies $C_{\mathrm{pure}}(\rho) \le 1$ for $0 < \rho \le 1$ (since $\omega_\rho$ is non-increasing in $\rho$) and $C_{\mathrm{pure}}(2) = 2$ (attained by $S = J_2(2) \otimes I_2$, $T = I_2 \otimes J_2(2)$).
+For \emph{doubly commuting} operators ($ST = TS$ and $ST^* = T^* S$), Holbrook~\cite{Holbrook1969} proved the product inequality $\omega_{\rho_1 \rho_2}(ST) \le \omega_{\rho_1}(S)\omega_{\rho_2}(T)$.
+For merely commuting operators ($ST = TS$), the behavior is strictly subtler: $C_{\mathrm{mix}}(\rho) > 1$ for $\rho \neq 1$, and although $C_{\mathrm{pure}}(2) \ge 2$ is attained by $S = J_2(2) \otimes I_2$, $T = I_2 \otimes J_2(2)$, whether $C_{\mathrm{pure}}(2) = 2$ holds in general remains open (combining $C_{\mathrm{mix}}(2) = \sqrt{5}/2$ with $\|S\| \le 2 w(S)$ yields $C_{\mathrm{pure}}(2) \le \sqrt{5}$).
 \item At the numerical-radius endpoint $\rho = 2$, Davidson and Holbrook~\cite{DavidsonHolbrook1988} constructed a $9 \times 9$ commuting example giving $C_{\mathrm{mix}}(2) \ge 1/\cos(\pi/9) \approx 1.06417777$.
 In our companion paper~\cite{Eriksson2026Cmix2}, we settled the endpoint $\rho = 2$ completely, proving $C_{\mathrm{mix}}(2) = \sqrt{5}/2 \approx 1.11803399$.
 \item Recently, Kumar, Poumai, and Kaushik~\cite{KumarPoumaiKaushik2025} revisited mixed commuting $\omega_\rho$-inequalities for $0 < \rho \le 2$ (their published article is behind a publisher paywall and not posted on arXiv, so we make no claim regarding their specific numerical bound; Theorem~\ref{thm:attainment} below implies unconditionally that no valid upper bound can lie below our exact value $C_{\mathrm{mix}}(\rho)$).
@@ -205,15 +206,20 @@ Thus $C_{\mathrm{mix}}$ has a V-shaped corner of one-sided slopes $\pm 1/2$ at $
 \item[(c)] For every $\rho \in (0, 1)$, the pure commuting constant $C_{\mathrm{pure}}(\rho)$ satisfies the strict contraction inequalities
 \begin{equation}
 \label{eq:Cpure-bound}
-\rho \;\le\; C_{\mathrm{pure}}(\rho) \;\le\; \rho\,C_{\mathrm{mix}}(2 - \rho) \;<\; 1,
+\rho \;\le\; C_{\mathrm{pure}}(\rho) \;\le\; \rho\,C_{\mathrm{mix}}(2 - \rho) \;<\; \rho\sqrt{2 - \rho} \;<\; \rho(2 - \rho) \;=\; 1 - (1 - \rho)^2 \;<\; 1,
 \end{equation}
 where the lower bound $\rho$ is attained in $M_4(\mathbb{C})$ by $S = J_2(\rho) \otimes I_2$, $T = I_2 \otimes J_2(\rho)$ with $J_2(\rho) = \begin{psmallmatrix}0 & \rho\\ 0 & 0\end{psmallmatrix}$, and the upper gap obeys $1 - \rho\,C_{\mathrm{mix}}(2 - \rho) = \frac{1}{2}(1 - \rho) + \frac{1}{\sqrt{2}}(1 - \rho)^{3/2} + O((1 - \rho)^2)$ as $\rho \to 1^-$.
 \end{enumerate}
 \end{theorem}
 
-\begin{remark}[Sharpness of~\eqref{eq:Cpure-bound} versus prior bounds on $(0, 1)$]
-Combining Okubo--Ando's bound $C_{\mathrm{mix}}(2 - \rho) \le \frac{1}{2}\sqrt{2 + 2\sqrt{3}} \approx 1.16877$ with $\|S\| \le \rho\,\omega_\rho(S)$ yields $C_{\mathrm{pure}}(\rho) < 1$ only for $\rho < 1/1.16877 \approx 0.8556$, leaving the interval $[0.8556, 1)$ at Holbrook's baseline $C_{\mathrm{pure}}(\rho) \le 1$.
-Theorem~\ref{thm:geometry}(c) establishes strict contraction $C_{\mathrm{pure}}(\rho) < 1$ across the entire open interval $(0, 1)$, all the way up to $\rho = 1$.
+\begin{remark}[Strict sharpening of prior contraction bounds on $(0, 1)$]
+For any (not necessarily commuting) operators $S, T \in \BH$ and any $\rho \in (0, 1)$, Holbrook duality~\eqref{eq:holbrook-duality}, $\omega_{2-\rho} \le \|\cdot\|$, and $\|A\| \le \rho\,\omega_\rho(A)$ already yield the elementary non-commuting contraction bound
+\[
+\omega_\rho(ST) \;=\; \frac{2 - \rho}{\rho}\,\omega_{2-\rho}(ST) \;\le\; \frac{2 - \rho}{\rho}\,\|S\|\,\|T\| \;\le\; \rho(2 - \rho)\,\omega_\rho(S)\,\omega_\rho(T),
+\]
+where $\rho(2 - \rho) = 1 - (1 - \rho)^2 < 1$ on all of $(0, 1)$ with a quadratic contraction gap $(1 - \rho)^2$ as $\rho \to 1^-$.
+Combining Okubo--Ando's bound $C_{\mathrm{mix}}(2 - \rho) \le \frac{1}{2}\sqrt{2 + 2\sqrt{3}} \approx 1.16877$ with $\|S\| \le \rho\,\omega_\rho(S)$ improves upon $\rho(2 - \rho)$ only for $\rho < 2 - \frac{1}{2}\sqrt{2 + 2\sqrt{3}} \approx 0.8312$.
+Theorem~\ref{thm:geometry}(c) strictly sharpens the non-commuting baseline across the entire open interval $(0, 1)$ (in fact $\rho\,C_{\mathrm{mix}}(2 - \rho) < \rho\sqrt{2 - \rho} < \rho(2 - \rho)$, proved in Section~\ref{sec:geometry}) and upgrades the asymptotic contraction gap near $\rho = 1^-$ from quadratic $(1 - \rho)^2$ to linear $\frac{1}{2}(1 - \rho) + \frac{1}{\sqrt{2}}(1 - \rho)^{3/2} + O((1 - \rho)^2)$.
 \end{remark}
 
 \begin{theorem}[Explicit Finite-Dimensional Cycles and Exponential Convergence on {$(0, 2]$}]
@@ -291,8 +297,8 @@ so that $\langle H_A(\theta; \rho, \gamma) x, x \rangle = \rho\gamma^2 \|x\|^2 -
 \label{lem:crho-char}
 Let $A \in \BH$, $\rho > 0$, and $\gamma > 0$.
 \begin{enumerate}
-\item[(a)] One has $\omega_\rho(A) \le \gamma$ if and only if $r(A) \le \gamma$ and $H_A(\theta; \rho, \gamma) \succeq 0$ for all $\theta \in [0, 2\pi)$.
-Moreover, when $0 < \rho \le 2$, the condition $H_A(\theta; \rho, \gamma) \succeq 0$ for all $\theta \in [0, 2\pi)$ already implies $r(A) \le \gamma$.
+\item[(a)] If $r(A) < \gamma$, then $\omega_\rho(A) \le \gamma$ if and only if $H_A(\theta; \rho, \gamma) \succeq 0$ for all $\theta \in [0, 2\pi)$.
+Moreover, when $0 < \rho \le 2$, one has $\omega_\rho(A) \le \gamma$ if and only if $H_A(\theta; \rho, \gamma) \succeq 0$ for all $\theta \in [0, 2\pi)$ (which automatically implies $r(A) \le \gamma$).
 \item[(b)] If $\omega_\rho(A) \le 1$, then $\|A^n\| \le \rho$ for all $n \ge 1$ (and in particular $\|A\| \le \rho\,\omega_\rho(A)$ for every $A \in \BH$).
 \item[(c)] For every $\rho \in (0, 2)$ and $\tilde{\rho} := 2 - \rho \in (0, 2)$, one has $\omega_\rho(A) = \frac{\tilde{\rho}}{\rho}\,\omega_{\tilde{\rho}}(A)$.
 \end{enumerate}
@@ -305,22 +311,28 @@ Setting $x = (I - z\gamma^{-1} A)^{-1} y$ (so $y = x - z\gamma^{-1} A x$) transf
 \[
 \rho \gamma^2 \|x\|^2 - 2(\rho - 1)\gamma \RePart\langle z A x, x \rangle + (\rho - 2)|z|^2 \|A x\|^2 \;\ge\; 0 \qquad (|z| < 1, \; x \in \mathcal{H}).
 \]
-Because $z \mapsto \RePart\langle (I - z\gamma^{-1} A)^{-1} y, y \rangle$ is harmonic on $\mathbb{D}$ whenever $r(A) < \gamma$, the minimum principle reduces $|z| < 1$ to $|z| = 1$ (and when $r(A) = \gamma$, applying this to $(1 - \varepsilon) A$ and letting $\varepsilon \downarrow 0$ yields the equivalence).
+Whenever $r(A) < \gamma$, the operator-valued function $z \mapsto (I - z\gamma^{-1} A)^{-1}$ is analytic on an open neighborhood of $\overline{\mathbb{D}}$, so for every $y \in \mathcal{H}$ the real-valued function $z \mapsto \RePart\langle (I - z\gamma^{-1} A)^{-1} y, y \rangle$ is harmonic on a neighborhood of $\overline{\mathbb{D}}$.
+By the minimum principle, it is at least $(1 - \rho/2)\|y\|^2$ on $\mathbb{D}$ if and only if the same inequality holds on $|z| = 1$, which is equivalent to $H_A(\theta; \rho, \gamma) \succeq 0$ for all $\theta \in [0, 2\pi)$.
+
 When $0 < \rho \le 2$, if $H_A(\theta; \rho, \gamma) \succeq 0$ for all $\theta$ and $\lambda \in \partial\sigma(A)$ is a boundary spectral value (hence an approximate eigenvalue), picking $e^{i\theta} = \bar{\lambda}/|\lambda|$ gives
 \[
 \rho \gamma^2 - 2(\rho - 1)\gamma |\lambda| + (\rho - 2)|\lambda|^2
 \;=\; (|\lambda| - \gamma)\bigl((\rho - 2)|\lambda| - \rho \gamma\bigr) \;\ge\; 0.
 \]
 Since $\rho - 2 \le 0$ and $\rho \gamma > 0$, the second factor is strictly negative, forcing $|\lambda| \le \gamma$ and therefore $r(A) \le \gamma$.
+Moreover, because $\rho - 2 \le 0$, for every fixed $x \in \mathcal{H}$ and $\theta \in [0, 2\pi)$ the quadratic function $r \mapsto \langle H_{r A}(\theta; \rho, \gamma) x, x \rangle$ is concave on $[0, 1]$ with nonnegative value $\rho\gamma^2\|x\|^2$ at $r = 0$; hence $H_A(\theta; \rho, \gamma) \succeq 0$ implies $H_{(1-\varepsilon) A}(\theta; \rho, \gamma) \succeq 0$ for every $\varepsilon \in (0, 1)$.
+Since $r((1 - \varepsilon) A) \le (1 - \varepsilon)\gamma < \gamma$, the $r < \gamma$ criterion gives $\omega_\rho((1 - \varepsilon) A) \le \gamma$, and letting $\varepsilon \downarrow 0$ yields $\omega_\rho(A) \le \gamma$.
+(Conversely, $\omega_\rho(A) \le \gamma$ implies $H_A(\theta; \rho, \gamma) \succeq 0$ by letting $|z| \uparrow 1$ in the quadratic inequality above.)
 
-For part~(c), let $\tilde{\gamma} := \frac{\rho}{\tilde{\rho}}\gamma$.
-Direct expansion using $\rho + \tilde{\rho} = 2$ (verified formally in Lean~4 as \texttt{crho\_\allowbreak duality\_\allowbreak quadratic}) gives
+For part~(c), let $\tilde{\gamma} := \frac{\rho}{\tilde{\rho}}\gamma$ (so $\rho \gamma = \tilde{\rho}\tilde{\gamma}$).
+Using $\rho + \tilde{\rho} = 2$ (hence $\rho - 1 = -(\tilde{\rho} - 1)$, $\rho - 2 = -\tilde{\rho}$, and $\tilde{\rho} - 2 = -\rho$), direct expansion gives the exact identity
 \begin{equation}
 \label{eq:duality-id}
-\rho \tilde{\rho}^2 \gamma^2 \|x\|^2 - 2(\rho - 1)\rho \tilde{\rho} \gamma \RePart\langle e^{i\theta} A x, x \rangle + (\rho - 2)\rho^2 \|A x\|^2
-\;=\; \rho \tilde{\rho}\,\langle H_A(\theta + \pi; \tilde{\rho}, \tilde{\gamma}) x, x \rangle.
+\rho\,\langle H_A(\theta; \rho, \gamma) x, x \rangle
+\;=\; \tilde{\rho}\,\langle H_A(\theta + \pi; \tilde{\rho}, \tilde{\gamma}) x, x \rangle
 \end{equation}
-Dividing by $\tilde{\rho}^2 > 0$ shows $H_A(\theta; \rho, \gamma) \succeq 0$ for all $\theta$ if and only if $H_A(\theta; \tilde{\rho}, \tilde{\gamma}) \succeq 0$ for all $\theta$, which by part~(a) implies $\omega_\rho(A) = \frac{\tilde{\rho}}{\rho}\,\omega_{\tilde{\rho}}(A)$.
+for all $x \in \mathcal{H}$ and $\theta \in [0, 2\pi)$ (at the normalized scale $\tilde{\gamma} = 1$, $\gamma = \tilde{\rho}/\rho$, clearing denominators by $\rho^2$ yields the universal polynomial identity \texttt{crho\_\allowbreak duality\_\allowbreak quadratic} in Lean~4).
+Hence $H_A(\theta; \rho, \gamma) \succeq 0$ for all $\theta$ if and only if $H_A(\theta; \tilde{\rho}, \tilde{\gamma}) \succeq 0$ for all $\theta$, which by part~(a) implies $\omega_\rho(A) = \frac{\tilde{\rho}}{\rho}\,\omega_{\tilde{\rho}}(A)$.
 \end{proof}
 
 Next we record the elementary algebraic properties of the optimality curve~\eqref{eq:quartic}.
@@ -544,7 +556,7 @@ and the exact coordinates of $\xi := (x_1, x_2, x_0, 0, 0, y_1, 0, y_3)^\top \in
 y_1 &\;:=\; \frac{r_- (1 - t)}{1 - r_+^2}\,x_0, &
 y_3 &\;:=\; y_1 (g - r_- r_+), &
 c_c &\;:=\; \frac{\kappa\,y_1 r_- x_0}{\mu \alpha}, \\
-x_1 &\;:=\; \rho \kappa C x_0 \;=\; \frac{\rho \kappa s(a + s)}{Q}\,\frac{C}{r_+}\,x_0, &
+x_1 &\;:=\; \rho \kappa C x_0 \;=\; \frac{\rho \kappa s(a + s)}{Q}\,\frac{x_0}{r_+}, &
 x_2 &\;:=\; \frac{x_0 / C - x_1}{\alpha}.
 \end{aligned}
 \end{equation}
@@ -576,7 +588,7 @@ S_+ &\;:=\; (1 - r_+^2) Y_{s0} - \rho P_0^\top W_{++} P_0 + s r_+ \bigl(C_0^\top
 \label{prop:dual-cert}
 For every $a \in (1, 2]$ (equivalently every $\rho = 1 + s(a) \in (1, 2]$):
 \begin{enumerate}
-\item[(a)] Every scaled invariant lies in the quadratic function field $\mathbb{Q}(a)[D]$ (where $D = \sqrt{a^6 - a^4 + 1}$): upon conjugating $Y_{s0}$ and $S_+$ by $D_{\mathrm{sc}} := \operatorname{diag}(r_+, 1, 1)$ and dividing $S_-, S_{-1}$ by $L_0$, every matrix entry is an exact element of $\mathbb{Q}(a)[D]$.
+\item[(a)] Every scaled invariant lies in the quadratic function field $\mathbb{Q}(a)[D]$ (where $D = \sqrt{a^6 - a^4 + 1}$): upon conjugating $Y_{s0}$ and $S_+$ by $D_{\mathrm{sc}} := \operatorname{diag}(r_+, 1, 1)$ and conjugating $S_-/L_0$ and $S_{-1}/L_0$ by $D_{\mathrm{sc}}' := \operatorname{diag}(1, 1, 1/r_+)$, every matrix entry is an exact element of $\mathbb{Q}(a)[D]$.
 \item[(b)] The scalar parameters satisfy $0 < t < 1$, $0 < g < 1$, $c_c > 0$, and $d_b > 0$.
 \item[(c)] All four dual determinants vanish identically in $\mathbb{Q}(a)[D]$:
 \begin{equation}
@@ -598,7 +610,7 @@ are all strictly positive on $a \in (1, 2]$, certified without subdivision by pu
 
 \begin{proof}
 Because $C/r_+ = P/(a s)$ and $\mu/r_+ = Q/(s \rho)$ are rational functions of $(a, s)$ with no extra square roots, substituting $G := g/r_+ = t\mu/r_+$, $\hat{A} := r_+ \alpha = (r_+/\mu)/(1-t)$, $\hat{y}_1 := y_1/x_0$, $\hat{y}_3 := y_3/(r_+ x_0) = \hat{y}_1(G - r_-)$, $\hat{c}_c := c_c/L_0$, $\hat{x}_1 := (r_+/x_0) x_1 = \rho \kappa s(a + s)/Q$, and $\hat{x}_2 := x_2 / x_0 = (r_+/C - \hat{x}_1)/\hat{A}$ eliminates every square root other than $D = \sqrt{a^6 - a^4 + 1}$ appearing in $s = (-a + D)/(a^2 + 1)$.
-All matrix entries of $S_-/L_0$, $S_{-1}/L_0$, $D_{\mathrm{sc}} Y_{s0} D_{\mathrm{sc}}$, and $D_{\mathrm{sc}} S_+ D_{\mathrm{sc}}$ therefore lie in $\mathbb{Q}(a)[D]$ (note that the $(1, 1)$ coordinate of $S_-$ and $S_{-1}$ is identically zero because $P_0, W_{00}, W_{0-}, W_{--}$ have zero middle column and row and $C_0^\top Y_{s,-2} C_0 = \operatorname{diag}(0, 0, c_c)$).
+All matrix entries of $D_{\mathrm{sc}}' (S_-/L_0) D_{\mathrm{sc}}'$, $D_{\mathrm{sc}}' (S_{-1}/L_0) D_{\mathrm{sc}}'$, $D_{\mathrm{sc}} Y_{s0} D_{\mathrm{sc}}$, and $D_{\mathrm{sc}} S_+ D_{\mathrm{sc}}$ therefore lie in $\mathbb{Q}(a)[D]$ (note that the $(1, 1)$ coordinate of $S_-$ and $S_{-1}$ is identically zero because $P_0, W_{00}, W_{0-}, W_{--}$ have zero middle column and row and $C_0^\top Y_{s,-2} C_0 = \operatorname{diag}(0, 0, c_c)$).
 
 Exact rational-function arithmetic over $\mathbb{Q}(a)[D]$ (checked zero-float in \texttt{python/\allowbreak verify\_\allowbreak zero\_\allowbreak float.py}) confirms~\eqref{eq:four-dets} identically and confirms that $\operatorname{minor}_{22}(D_{\mathrm{sc}} Y_{s0} D_{\mathrm{sc}})$ and $\operatorname{minor}_{22}(D_{\mathrm{sc}} S_+ D_{\mathrm{sc}})$ are exactly divisible by $(1 - s)$.
 For each of the eleven quantities $w(a) = (U(a) + V(a) D(a))/\operatorname{Den}(a)$ in~\eqref{eq:eleven-witnesses} (with primitive polynomials $\operatorname{Den}, U, V \in \mathbb{Z}[a]$), positivity on $a \in (1, 2]$ is established by the M\"obius--Bernstein transform
@@ -606,7 +618,7 @@ For each of the eleven quantities $w(a) = (U(a) + V(a) D(a))/\operatorname{Den}(
 a \;=\; \frac{2 q + p}{q + p} \qquad (p \ge 0,\; q > 0),
 \]
 which maps $[1, 2]$ onto $[0, \infty]$ via $p/q = (2 - a)/(a - 1)$ and sends every polynomial $F(a) = \sum_{k=0}^d c_k a^k$ to $(q + p)^d F((2q+p)/(q+p)) = \sum_{k=0}^d b_k p^k q^{d-k}$ with exact integer coefficients $b_k \in \mathbb{Z}$.
-Whenever $b_0 > 0$ and $b_k \ge 0$ for all $1 \le k \le d$, $F(a) > 0$ holds unconditionally for every $a \in (1, 2]$ (formally proved as \texttt{pos\_on\_1\_2\_of\_bernstein} in Lean~4).
+Whenever $b_0 > 0$ and $b_k \ge 0$ for all $1 \le k \le d$, the identity $F(a) = \sum_{k=0}^d b_k (2 - a)^k (a - 1)^{d-k} \ge b_0 (a - 1)^d > 0$ holds unconditionally for every real $a \in (1, 2]$ (formally proved over $\mathbb{Z}$ as \texttt{pos\_\allowbreak on\_\allowbreak 1\_\allowbreak 2\_\allowbreak of\_\allowbreak bernstein} in Lean~4, covering every rational $a = (2q + p)/(q + p) \in (1, 2]$ and lifting immediately to all real $a \in (1, 2]$ by the same nonnegative sum).
 For every witness in~\eqref{eq:eleven-witnesses}, $\operatorname{Den}(a)$ has a strictly positive single-interval $[1, 2]$ Bernstein certificate; for $r_+^2 (Y_{s0})_{00}$ and $\operatorname{minor}_{22}(D_{\mathrm{sc}} Y_{s0} D_{\mathrm{sc}})/(1 - s)$, both $U$ and $V$ have strictly positive single-interval $[1, 2]$ Bernstein certificates; and for the remaining nine witnesses, the positive sign polynomial ($U$ or $V$) and the exact algebraic norm polynomial ($U^2 - V^2(a^6 - a^4 + 1)$ or $V^2(a^6 - a^4 + 1) - U^2$) both have strictly positive single-interval $[1, 2]$ Bernstein certificates (all $33$ integer polynomials have $0$ negative Bernstein coefficients on $[1, 2]$, checked both in \texttt{python/verify\_zero\_float.py} and formally by kernel \texttt{decide} in \texttt{HolbrookCrho/BernsteinCerts.lean}).
 
 Finally, since $Y_M, Y_{s,-1}, Y_{s,-2}$ are rank-$1$ outer products with positive scalars $1, 1/d_b, c_c$, they are PSD.
@@ -878,12 +890,12 @@ Applying Theorem~\ref{thm:main} therefore gives
 \[
 \omega_\rho(ST) \;\le\; C_{\mathrm{mix}}(\rho)\,\|S\|\,\omega_\rho(T) \;\le\; \rho\,C_{\mathrm{mix}}(2 - \rho).
 \]
-To prove $\rho\,C_{\mathrm{mix}}(2 - \rho) < 1$ for every $\rho \in (0, 1)$, it suffices to show
+To prove the strict inequality $\rho\,C_{\mathrm{mix}}(2 - \rho) < \rho\sqrt{2 - \rho} < \rho(2 - \rho) < 1$ for every $\rho \in (0, 1)$, observe that since $Q = a^2 + s a + s^2 - 1 > a^2 - 1 > 0$ and $a > 1$,
 \[
-1 - (1 - s)^2 C_{\mathrm{tree}}(1 + s)^2 \;>\; 0 \qquad \text{for all } a \in (1, 2].
+C_{\mathrm{tree}}(1 + s)^2 \;=\; 1 + \frac{s(a^2 - 1)}{a Q} \;<\; 1 + \frac{s}{a} \;<\; 1 + s \;=\; 2 - \rho \;<\; (2 - \rho)^2,
 \]
-Expressing $1 - (1 - s)^2 (a + s) P / (a Q)$ in $\mathbb{Q}(a)[D]$ yields a primitive rational function $(U_{\mathrm{kpk}}(a) + V_{\mathrm{kpk}}(a) D(a))/\operatorname{Den}_{\mathrm{kpk}}(a)$ of degrees $(8, 10, 7)$, for which $\operatorname{Den}_{\mathrm{kpk}}$, $U_{\mathrm{kpk}}$, and $U_{\mathrm{kpk}}^2 - V_{\mathrm{kpk}}^2 (a^6 - a^4 + 1)$ all admit strictly positive single-interval $[1, 2]$ pure-integer Bernstein certificates (verified in \texttt{verify\_\allowbreak zero\_\allowbreak float.py} and formally proved in Lean~4 as \texttt{cert\_\allowbreak kpk\_\allowbreak gap\_\allowbreak den\_\allowbreak pos}, \texttt{cert\_\allowbreak kpk\_\allowbreak gap\_\allowbreak U\_\allowbreak pos}, and \texttt{cert\_\allowbreak kpk\_\allowbreak gap\_\allowbreak N\_\allowbreak pos}).
-Hence $\rho\,C_{\mathrm{mix}}(2 - \rho) < 1$ for every $\rho \in (0, 1)$, and multiplying~\eqref{eq:puiseux-C} by $(1 - s)$ yields $1 - (1 - s) C_{\mathrm{mix}}(1 + s) = \frac{1}{2} s + \frac{1}{\sqrt{2}} s^{3/2} + O(s^2)$.
+whence $\rho\,C_{\mathrm{mix}}(2 - \rho) < \rho\sqrt{2 - \rho} < \rho(2 - \rho) = 1 - (1 - \rho)^2 < 1$ directly (independently, $1 - (1 - s)^2 C_{\mathrm{tree}}(1 + s)^2 > 0$ on $a \in (1, 2]$ is also certified in \texttt{verify\_\allowbreak zero\_\allowbreak float.py} and in Lean~4 via \texttt{cert\_\allowbreak kpk\_\allowbreak gap\_\allowbreak den\_\allowbreak pos}, \texttt{cert\_\allowbreak kpk\_\allowbreak gap\_\allowbreak U\_\allowbreak pos}, and \texttt{cert\_\allowbreak kpk\_\allowbreak gap\_\allowbreak N\_\allowbreak pos}).
+Multiplying~\eqref{eq:puiseux-C} by $(1 - s)$ yields $1 - (1 - s) C_{\mathrm{mix}}(1 + s) = \frac{1}{2} s + \frac{1}{\sqrt{2}} s^{3/2} + O(s^2)$.
 
 For the lower bound $\rho \le C_{\mathrm{pure}}(\rho)$, let $J_2(\alpha) := \begin{psmallmatrix}0 & \alpha\\ 0 & 0\end{psmallmatrix}$ for $\alpha > 0$.
 For any $\theta \in [0, 2\pi)$ and $\gamma > 0$,
